@@ -1240,6 +1240,17 @@ When `dotnet watch` reports a change it can't hot reload, it asks whether to res
 
 Saving with empty values now shows the error messages, and none of their text had to be written: it's **inferred from the validation rules** ("The Name field is required.", "The field Price must be between 1 and 100.").
 
+#### A custom error message
+
+"The GenreId field is required." doesn't mean much to the user, who is just picking a **genre**. **`ErrorMessage`** customizes it:
+
+```csharp
+[Required(ErrorMessage = "The Genre field is required.")]
+public string? GenreId { get; set; }
+```
+
+If the new message doesn't show up, `dotnet watch` didn't catch the change: stopping and restarting it fixes it.
+
 ## How it works
 
 ### Blazor with server-side rendering
