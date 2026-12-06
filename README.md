@@ -1713,6 +1713,43 @@ With the API running (`dotnet run` in the `GameStore.Api` directory), the **`gam
 
 **`genres.http`** gets the list of **genres** (five, matching the ones in `GenresClient`). The backend has **relationships** that only accept genres from that list. The API stays running while the frontend starts sending it requests.
 
+#### Registering `HttpClient` for the clients
+
+The key service to talk to the backend is **`HttpClient`**, the standard class in ASP.NET Core and Blazor to send requests to any **external service**. In `Program.cs`, a variable first holds the **URL of the backend**, copied from the API's console (`http://localhost:5274` in the video):
+
+```csharp
+var gameStoreApiUrl = "http://localhost:5274";
+```
+
+Then **`AddHttpClient`** registers an `HttpClient` for each client class, replacing the two `AddSingleton` lines:
+
+```csharp
+builder.Services.AddHttpClient<GamesClient>(
+    client => client.BaseAddress = new Uri(gameStoreApiUrl));
+
+builder.Services.AddHttpClient<GenresClient>(
+    client => client.BaseAddress = new Uri(gameStoreApiUrl));
+```
+
+- The **type** is the client class that will use the `HttpClient`.
+- The **lambda** configures its **`BaseAddress`** with the API URL.
+- It registers **both** the preconfigured `HttpClient` and the client class (`GamesClient`, `GenresClient`) for dependency injection.
+- With interactive server rendering, their **lifetime** is tied to the **WebSocket connection** (the **circuit**) between the browser and the server: the same browser tab keeps the same instances, and a new browser gets a new circuit with **new instances**.
+
+The clients receive the `HttpClient` through dependency injection, with a **primary constructor**:
+
+```csharp
+public class GamesClient(HttpClient httpClient)
+```
+
+```csharp
+public class GenresClient(HttpClient httpClient)
+```
+
+`GamesClient` still creates a `GenresClient` for its in-memory list, so for now it passes the `httpClient` to it to avoid a build error; that line goes away soon.
+
+Debugging (stopping `dotnet watch`, then **F5**) with a breakpoint in `GamesClient` shows the injected `httpClient`, with the backend URL as its `BaseAddress`. When the server is stopped, the browser shows a message that it **lost the WebSocket connection**: that's expected now that the app uses interactive server rendering, and refreshing fixes it once the server is back.
+
 ## How it works
 
 ### Blazor with server-side rendering
