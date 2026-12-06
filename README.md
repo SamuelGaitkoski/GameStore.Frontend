@@ -1470,6 +1470,40 @@ private void HandleSubmit()
 
 After restarting the app (to clear the duplicated row), editing game 1 to "Street Fighter II Turbo" at $9.97 and saving **modifies** the existing row, with no repetition.
 
+#### An edit button with Bootstrap icons
+
+Instead of typing `/editgame/1` in the address bar, each row of the table gets an **edit button** in the last column. To make it look nicer, it uses an **icon**: Bootstrap also provides **Bootstrap Icons**, a long list of icons for different actions.
+
+The **Install** section of the Bootstrap Icons page offers a few ways to add them; the simplest is the **CDN** link, pasted into `App.razor` under the Bootstrap stylesheet:
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+```
+
+It's just CSS the app can use. In `Home.razor`, the cell prepared for actions gets a `div` with an anchor styled as a button, with the **pencil** icon (found by searching "pencil" on the icons page):
+
+```razor
+<td>
+    <div class="d-flex">
+        <a class="btn btn-primary me-2" role="button" href="@GameUrl(game.Id)">
+            <i class="bi bi-pencil"></i>
+        </a>
+    </div>
+</td>
+```
+
+- **`me-2`** adds some spacing on the right, for the **delete** button that comes next.
+- The **`href`** is **dynamic**: it depends on the game. A function in the `@code` section builds it:
+
+```csharp
+private static string GameUrl(int id) => $"/editgame/{id}";
+```
+
+- It's **`static`** because it doesn't use any instance variable.
+- **`@GameUrl(game.Id)`** switches into C# to call it for each game.
+
+Hovering over a button shows its address at the bottom of the browser, and clicking it opens the right game in the edit form (Final Fantasy XIV, FIFA 23...).
+
 ## How it works
 
 ### Blazor with server-side rendering
