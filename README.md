@@ -845,6 +845,40 @@ The inputs are too **wide**, going all the way to the right. Bootstrap's **rows*
 - **`row`** is the standard way to lay out rows in Bootstrap.
 - Bootstrap has up to **12 columns**, so **`col-md-4`** (a medium column of size 4) uses less than half of the page width. `col-md-6` would use half, and no number would go all the way to the end.
 
+#### The genres dropdown: `Genre` model and `GenresClient`
+
+The genre dropdown needs a model for genres, with an **id** and a **name**: `Models/Genre.cs` (namespace fixed to `GameStore.Frontend.Models`):
+
+```csharp
+public class Genre
+{
+    public int Id { get; set; }
+
+    public required string Name { get; set; }
+}
+```
+
+And, like `GamesClient`, a client the `EditGame` component can use to get the genres: `Clients/GenresClient.cs`. It starts with an **in-memory** list, and later evolves to pull the genres from the **backend**:
+
+```csharp
+public class GenresClient
+{
+    private readonly Genre[] genres =
+    [
+        new () { Id = 1, Name = "Fighting" },
+        new () { Id = 2, Name = "Roleplaying" },
+        new () { Id = 3, Name = "Sports" },
+        new () { Id = 4, Name = "Racing" },
+        new () { Id = 5, Name = "Kids and Family" }
+    ];
+
+    public Genre[] GetGenres() => genres;
+}
+```
+
+- It's a plain **array** (not a list), since the genres aren't modified: the list is **static** for the dropdown.
+- **`GetGenres()`** returns the genres, like `GetGames()` in the games client.
+
 ## How it works
 
 ### Blazor with server-side rendering
