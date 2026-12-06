@@ -1364,6 +1364,38 @@ Since `game` can now be `null`, the compiler warns in a few places:
 
 After restarting the app, **New Game** still shows an empty form, and **`/editgame/1`** loads every detail of the first game (Street Fighter II: genre, price and even release date). **`/editgame/2`** shows the second one.
 
+#### A dynamic title
+
+The form says **"New Game"** even when editing. A `title` variable, set in `OnParametersSet`, fixes it:
+
+```csharp
+private string title = string.Empty;
+
+...
+
+    if (Id is not null)
+    {
+        game = GamesClient.GetGame(Id.Value);
+        title = $"Edit {game.Name}";
+    }
+    else
+    {
+        game = new() { ... };
+        title = "New Game";
+    }
+```
+
+- **String interpolation** gives titles like "Edit Street Fighter II".
+
+The page title and the heading use it:
+
+```razor
+<PageTitle>@title</PageTitle>
+<h3>@title</h3>
+```
+
+Editing game 1 now says "Edit Street Fighter II", and **New Game** says "New Game" again.
+
 ## How it works
 
 ### Blazor with server-side rendering
