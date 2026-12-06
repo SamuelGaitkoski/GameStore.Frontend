@@ -1981,6 +1981,30 @@ That takes **one line** in `Home.razor`, at the top:
 
 Everything is fast locally, but deployed environments are slower, so the UI has to stay **responsive** whatever the network conditions. Use stream rendering on pages where the data may take some time to load.
 
+#### Enhanced forms: `Enhance`
+
+The last improvement mainly applies to forms **without interactivity** (static SSR), which are still common. With the backend's delay removed (and the API restarted), **`@rendermode InteractiveServer`** is temporarily removed from `EditGame.razor` so the form becomes **static**.
+
+With the developer tools open (**Network**), saving an edited game **reloads the whole page**: a **POST** with the changes, a **GET** for the home page, and then all the **CSS**, **JavaScript** and other files. Not too bad locally, but in a deployed app the user may end up waiting for all those files.
+
+One more attribute on the `EditForm` fixes it:
+
+```razor
+<EditForm
+    Model="@game"
+    FormName="editGame"
+    OnValidSubmit="HandleSubmitAsync"
+    Enhance>
+```
+
+- **`Enhance`** enables **enhanced forms**, which behave like a **single-page application**: only the HTML that **changes** is rendered, instead of reloading the entire page.
+
+Saving again now shows just two requests: the **POST**, executed through a **`fetch`** call that doesn't reload the page, and the **GET** for the home page, **intercepted** by Blazor on the client and turned into a `fetch` too. Only the pieces of HTML that changed are rebuilt when going back to `Home`. That's the same behavior as with an interactive form, so static forms should enable it.
+
+Finally, **`@rendermode InteractiveServer`** goes back into `EditGame.razor`, and `Enhance` stays: keeping it doesn't hurt. Navigation between components is now smooth whether a component is interactive or not.
+
+With that, the app is a fully working, modern and interactive frontend.
+
 ## How it works
 
 ### Blazor with server-side rendering
