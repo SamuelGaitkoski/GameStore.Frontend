@@ -457,6 +457,16 @@ What Blazor did for the request to `/`:
 
 This is a **key mechanism** of Blazor: when browsing to other locations, the whole page doesn't reload. Since it's a single page, only the elements that need to change are updated.
 
+#### Not opening a new browser tab on every run
+
+By default, every **debug session** (F5) and every **`dotnet watch`** opens a **new browser tab**. To work with just one tab, set **`launchBrowser`** to **`false`** in `Properties/launchSettings.json`, in the profile in use (`http`), and in the `https` profile too, to keep them consistent:
+
+```json
+"launchBrowser": false,
+```
+
+After that, the server starts without opening any browser window.
+
 ## How it works
 
 ### Blazor with server-side rendering
