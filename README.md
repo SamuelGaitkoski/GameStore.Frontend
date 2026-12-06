@@ -1145,6 +1145,32 @@ builder.Services.AddSingleton<GamesClient>();
 
 Debugging again: in `EditGame`, `GamesClient` has three games and then four, even though the component never created it; it was **registered at startup** and the container provided it. Back in `Home`, `Client` also has **four** games, because it's the **exact same instance**. The new game now shows up in the table. Since it's a singleton, it lives as long as the application does.
 
+#### Injecting and registering `GenresClient`
+
+`EditGame.razor` follows the same pattern for the genres:
+
+```razor
+@inject GenresClient GenresClient
+
+...
+
+    protected override void OnInitialized()
+    {
+        genres = GenresClient.GetGenres();
+    }
+```
+
+`GamesClient` still creates its own `GenresClient` to find the genre of a new game. `GenresClient` could be injected there too, but it doesn't matter much, since the whole client will soon get its data from the **backend** instead.
+
+After restarting `dotnet watch`, the added game is **gone**: the list only lives **in memory**, so nothing persists it. Opening **New Game** shows an error, because **`GenresClient` isn't registered** yet. It's registered in `Program.cs` like `GamesClient`:
+
+```csharp
+builder.Services.AddSingleton<GamesClient>();
+builder.Services.AddSingleton<GenresClient>();
+```
+
+After restarting `dotnet watch` again (it can get confused when injected services change), the genres show up in the dropdown and new games are saved and listed.
+
 ## How it works
 
 ### Blazor with server-side rendering
