@@ -1504,6 +1504,54 @@ private static string GameUrl(int id) => $"/editgame/{id}";
 
 Hovering over a button shows its address at the bottom of the browser, and clicking it opens the right game in the edit form (Final Fantasy XIV, FIFA 23...).
 
+### Deleting games
+
+#### The `DeleteGame` component: a Bootstrap modal
+
+Deleting a game works with one more button in the actions column, which opens a **dialog** asking the user to confirm. The dialog is a new component: **Add New File** → **Razor Component** in `Components/Pages`, named **`DeleteGame`**.
+
+Instead of reinventing the wheel, it uses Bootstrap's **modal** (in the Bootstrap docs, **Components** → **Modal**). The markup of the **Live demo** replaces the generated content (the `@code` section stays). A modal has a **header**, a **body** and a **footer**; this one only needs a title and a couple of buttons, so the **body is removed**:
+
+```razor
+<div class="modal fade" id="@GetModalId(Game)" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="exampleModalLabel">@title</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Delete</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public GameSummary? Game { get; set; }
+
+    private string title = string.Empty;
+
+    protected override void OnParametersSet()
+    {
+        title = $"Delete {Game?.Name}?";
+    }
+
+    public static string GetModalId(GameSummary? game)
+    {
+        ArgumentNullException.ThrowIfNull(game);
+        return $"deleteModal-{game.Id}";
+    }
+}
+```
+
+- **`Game`** is a **parameter**: whoever uses the component passes in the game to delete.
+- There's one modal **per game** in the list, so each needs a **unique id**, tied to the game: **`GetModalId`** returns `deleteModal-{id}`, and the `id` attribute calls it with the `Game` parameter. It's **`public static`** and takes the game as an argument (instead of using the parameter) because **`Home`** will call it too.
+- **`title`**, set in **`OnParametersSet`**, shows which game is being deleted, so the user can confirm.
+- The secondary button becomes **Cancel**, and the primary one **Delete**. **`data-bs-dismiss="modal"`** (added to Delete too) is the Bootstrap attribute that makes the modal **disappear** after a click.
+
 ## How it works
 
 ### Blazor with server-side rendering
