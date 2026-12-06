@@ -387,6 +387,20 @@ In **production**, this file isn't used, so the environment **defaults to Produc
 - **`bin`**: where the final **DLL** (assembly) of the app is generated.
 - **`.sln`** (solution file): defines how the **Solution Explorer** shows the projects in the solution.
 
+### Building the project
+
+Building turns the **C# source code** into **binaries** the machine can execute: a **DLL**, also known as an **assembly** in .NET. There are three ways in VS Code:
+
+1. **Solution Explorer:** right-click the project name and choose **Build**. The output shows where the DLL was generated: `bin/Debug/net8.0/GameStore.Frontend.dll`, next to copies of `appsettings.json` and `appsettings.Development.json`.
+2. **.NET CLI**, from the project directory:
+
+   ```bash
+   dotnet build
+   ```
+
+   It's faster when little changed since the last build.
+3. **Build task:** **Terminal > Run Build Task**, or `Ctrl+Shift+B` (`Cmd+Shift+B` on macOS). VS Code already knows the right build task for a .NET project (`dotnet build`). This is one of the fastest ways.
+
 ## How it works
 
 ### Blazor with server-side rendering
