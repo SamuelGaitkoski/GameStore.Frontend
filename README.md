@@ -1683,6 +1683,20 @@ When the user clicks **Delete**:
 
 Then `Refresh()` reloads the page with the updated list of games.
 
+#### Interactive validation in the edit form
+
+After restarting `dotnet watch` (to get the deleted games back), the **New Game** form shows another place to use interactivity. Saving with empty values shows the validation errors, but typing a valid name and pressing **Tab** **doesn't clear** the red outline or the message: they only go away after **saving** again, not while the user interacts with the form. That's because the form isn't interactive.
+
+`EditGame.razor` gets the same render mode at the top:
+
+```razor
+@rendermode InteractiveServer
+```
+
+After restarting `dotnet watch` (it probably won't catch this change), entering a name and pressing **Tab** clears the warning **right away** and outlines the field in **green**, before submitting anything. It's a much nicer experience for the user.
+
+With this, the UI is mostly ready. Next, the frontend is integrated with a **backend** that manages the data, instead of keeping it in memory.
+
 ## How it works
 
 ### Blazor with server-side rendering
