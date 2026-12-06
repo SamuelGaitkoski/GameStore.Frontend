@@ -1004,6 +1004,41 @@ With the browser's **developer tools** (F12, **Elements** tab) open, going from 
 
 The browser's **Network** tab shows it even more clearly. **Reloading** the home page requests everything: the page itself, the CSS, the JavaScript, the `dotnet watch` browser-refresh script, and more. Clicking **New Game** instead makes **one main request**: a **`fetch`** request to `/editgame`, asking only for the HTML of that component, which is **merged** into the current page. No other files are reloaded. This makes the site behave like a **single-page application**, with fewer reloads, which is even more noticeable once the app is **deployed** on the web.
 
+#### Going back home with `NavigationManager`
+
+Blazor **registers some built-in services** automatically (see **ASP.NET Core Blazor dependency injection** in the docs), because the app uses Razor components (`AddRazorComponents()` in `Program.cs`). Common ones:
+
+- **`HttpClient`**: to talk to **external services**.
+- **`IJSRuntime`**: to interact with **JavaScript** in the client.
+- **`NavigationManager`**: to **navigate** from one component to another.
+
+`EditGame.razor` uses the **`@inject`** directive to get the `NavigationManager`, and goes back to the home page after saving:
+
+```razor
+@inject NavigationManager NavigationManager
+
+...
+
+@code {
+    private void HandleSubmit()
+    {
+        gamesClient.AddGame(game);
+        NavigationManager.NavigateTo("/");
+    }
+}
+```
+
+- Just by declaring it with `@inject`, Blazor **makes an instance available at run time**, without constructing it explicitly. (Dependency injection is explained in detail later.)
+- **`NavigateTo("/")`** goes to the root, the home page.
+
+A **Cancel** button, next to **Save**, lets the user go back home without saving. It's a simple anchor styled as a **secondary** button, so it looks different from the primary one:
+
+```razor
+<a role="button" class="btn btn-secondary" href="/">Cancel</a>
+```
+
+If saving shows an **unexpected error** right after adding `@inject`, it's because **`dotnet watch`** hot reload couldn't handle the newly **injected service**. Nothing is wrong with the code: stopping `dotnet watch` (`Ctrl+C`) and starting it again fixes it.
+
 ## How it works
 
 ### Blazor with server-side rendering
