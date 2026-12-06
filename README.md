@@ -1670,6 +1670,19 @@ Render modes can be set for the **whole app**, but ideally they're set **per com
 
 This is a heavy change in the way the app works, so it's worth **restarting `dotnet watch`**. Now clicking **Delete** in the dialog **deletes the game**.
 
+#### What happens behind the scenes
+
+In interactive SSR, the C# code doesn't run in the browser: it runs on the **server**. After a **full refresh** with the developer tools open (F12, **Network**), there's a new request at the end: a **WebSocket**, a **real-time communication channel** between the browser and the server, opened by **`blazor.web.js`**. It's **pending** (kept open): as soon as the `DeleteGame` dialog (nested in `Home`) loaded, Blazor opened it so the server can react to events.
+
+When the user clicks **Delete**:
+
+1. Blazor sends the **event** to the server through the WebSocket.
+2. The server runs the **C#** that handles it.
+3. The server sends the **updated HTML** back to the browser through the same channel.
+4. `blazor.web.js` **merges** it into the current page.
+
+Then `Refresh()` reloads the page with the updated list of games.
+
 ## How it works
 
 ### Blazor with server-side rendering
