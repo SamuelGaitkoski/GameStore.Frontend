@@ -1552,6 +1552,45 @@ Instead of reinventing the wheel, it uses Bootstrap's **modal** (in the Bootstra
 - **`title`**, set in **`OnParametersSet`**, shows which game is being deleted, so the user can confirm.
 - The secondary button becomes **Cancel**, and the primary one **Delete**. **`data-bs-dismiss="modal"`** (added to Delete too) is the Bootstrap attribute that makes the modal **disappear** after a click.
 
+#### The delete button in the table
+
+In `Home.razor`, the actions cell gets a second button, and a nested **`DeleteGame`** for each row:
+
+```razor
+<td>
+    <div class="d-flex">
+        <a class="btn btn-primary me-2" role="button" href="@GameUrl(game.Id)">
+            <i class="bi bi-pencil"></i>
+        </a>
+        <button class="btn btn-danger"
+                data-bs-toggle="modal"
+                data-bs-target="@GetDeleteModalId(game)">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+    <DeleteGame Game="@game" />
+</td>
+```
+
+- **`btn-danger`** makes a **red** button. Its icon is the large X (**`bi-x-lg`**) from Bootstrap Icons.
+- **`data-bs-toggle="modal"`** lets the button **toggle** a modal, and **`data-bs-target`** says **which** modal, by id.
+- **`<DeleteGame Game="@game" />`** renders the dialog's HTML in every row. It's **hidden** by default.
+- **`d-flex`** on the `div` keeps the two buttons in a **row**, never one under the other, whatever the screen size.
+
+The target id comes from a small function in `Home`'s `@code` section:
+
+```csharp
+private string GetDeleteModalId(GameSummary game)
+{
+    return $"#{DeleteGame.GetModalId(game)}";
+}
+```
+
+- HTML elements are located by id with a **`#`**.
+- `GetModalId` is **static**, so it's called on the **`DeleteGame`** type, with no instance needed.
+
+After restarting the app, each row has a delete button. Clicking it opens the modal with that game's title ("Delete Street Fighter II?") and **Cancel** / **Delete**; **Cancel** and **Delete** both close it. In the browser's developer tools (**Elements**), every row's cell holds its modal with **`display: none`**, waiting for its button; clicking the button switches it to **show**.
+
 ## How it works
 
 ### Blazor with server-side rendering
