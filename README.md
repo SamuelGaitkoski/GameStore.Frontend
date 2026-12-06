@@ -347,6 +347,46 @@ The pages are in `Components/Pages`. **`Home.razor`** is the main page:
 - **`MainLayout.razor.css`**, next to `MainLayout.razor`, holds the **styles for that specific component** (CSS isolation). Any Razor component can have its own `.razor.css` file.
 - **`wwwroot/app.css`** defines the **global styles** that apply across all the components. More can be added there, or in each component's own CSS file.
 
+#### `GameStore.Frontend.csproj`: the project file
+
+The **project file** defines what kind of application is being built:
+
+```xml
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+</Project>
+```
+
+- **`Microsoft.NET.Sdk.Web`**: the **web SDK**, which imports by default the dependencies needed for ASP.NET Core **web projects**.
+- **`TargetFramework`** (`net8.0`): which **.NET APIs** are available to the app. With `net7.0`, only APIs up to .NET 7; with `net9.0`, even more. The default is aligned with the installed SDK.
+- It's also where the project declares its **dependencies** on other projects or on **NuGet packages**.
+
+#### `appsettings.json` and `appsettings.Development.json`
+
+These files define **configuration** that shouldn't be **hardcoded** in the C# code, like the **logging levels**. `appsettings.json` is used by default; **`appsettings.Development.json`** is used only in the **Development** environment, and **overrides** the values of the first file when running on the development machine.
+
+#### `Properties/launchSettings.json`: launch profiles
+
+Used only for **development**. It defines **profiles**, here **`http`** and **`https`**, each with settings activated when running locally:
+
+- **`launchBrowser`**: whether to open a browser when the project starts.
+- **`applicationUrl`**: the **host and port** the app responds to locally, here `http://localhost:5002`. The port is **dynamic**, so each new project likely gets a different one.
+- **`environmentVariables`**: environment variables for local runs. **`ASPNETCORE_ENVIRONMENT`** is set to **`Development`**, so the app runs in the **Development environment** locally.
+
+In **production**, this file isn't used, so the environment **defaults to Production**, which changes a bit how the app behaves. The `https` profile is the same, plus an **HTTPS URL**; the course doesn't use HTTPS.
+
+#### `bin`, `obj` and the solution file
+
+- **`obj`**: **intermediate files** generated while preparing the final assembly.
+- **`bin`**: where the final **DLL** (assembly) of the app is generated.
+- **`.sln`** (solution file): defines how the **Solution Explorer** shows the projects in the solution.
+
 ## How it works
 
 ### Blazor with server-side rendering
