@@ -879,6 +879,41 @@ public class GenresClient
 - It's a plain **array** (not a list), since the genres aren't modified: the list is **static** for the dropdown.
 - **`GetGenres()`** returns the genres, like `GetGames()` in the games client.
 
+#### Populating the dropdown
+
+In `EditGame.razor`'s `@code` (with **`@using Clients`** at the top):
+
+```razor
+@code {
+    private GenresClient genresClient = new();
+    private Genre[]? genres;
+
+    protected override void OnInitialized()
+    {
+        genres = genresClient.GetGenres();
+    }
+}
+```
+
+- **`genres`** is **nullable**, like `games` in `Home`, since it's set in a **lifecycle** method, **`OnInitialized`**. It's **`protected override`**, because it overrides the method defined in the **base class**.
+
+The options of the `InputSelect` are generated **dynamically** with Razor syntax:
+
+```razor
+<InputSelect id="genre" @bind-Value="game.GenreId" class="form-select">
+    <option value="">Select a genre</option>
+    @foreach (var genre in genres)
+    {
+        <option value="@genre.Id">@genre.Name</option>
+    }
+</InputSelect>
+```
+
+- The **first option** is the **initial value**, telling the user to select a genre. Its value is an **empty string**, which binds nicely to the initial **`null`** of `GenreId`.
+- One **`option`** per genre: the **value** is the genre's **id** (what the form captures in `game.GenreId`), and the text shown is its **name**.
+
+As in `Home`, the compiler warns that `genres` may be **`null`** the first time the page loads, so the whole form goes inside an **`@if (genres is null)`** that shows **`<p><em>Loading...</em></p>`**, with the form in the **`else`**.
+
 ## How it works
 
 ### Blazor with server-side rendering
