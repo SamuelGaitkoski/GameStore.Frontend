@@ -1697,6 +1697,22 @@ After restarting `dotnet watch` (it probably won't catch this change), entering 
 
 With this, the UI is mostly ready. Next, the frontend is integrated with a **backend** that manages the data, instead of keeping it in memory.
 
+### Integrating with the backend
+
+#### The backend API and the REST Client extension
+
+The **backend API** manages all the data of the app. The video links a **zip file** with the backend (how it's built is explained in a separate course), extracted and opened in another VS Code window. It's a standard **ASP.NET Core** backend API. This repository uses the **GameStore.Api** project instead (see [Connecting to the backend](#connecting-to-the-backend)).
+
+To try the API, the **REST Client** extension (by Huachao Mao, the most popular REST client for VS Code) sends requests to it directly from VS Code, without any other tool or client app.
+
+With the API running (`dotnet run` in the `GameStore.Api` directory), the **`games.http`** file has requests ready to explore it. **Right-click** → **Send Request** (more reliable than the **Send Request** link above each request) shows the response on the right:
+
+- **GET** `/games`: **200 OK**, with the list of games in **JSON**.
+- **GET** `/games/1`: just one game.
+- **POST**, **PUT** and **DELETE** requests to create, update and delete games.
+
+**`genres.http`** gets the list of **genres** (five, matching the ones in `GenresClient`). The backend has **relationships** that only accept genres from that list. The API stays running while the frontend starts sending it requests.
+
 ## How it works
 
 ### Blazor with server-side rendering
