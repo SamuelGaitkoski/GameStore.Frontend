@@ -95,6 +95,32 @@ var gameStoreApiUrl = builder.Configuration["GameStoreApiUrl"] ??
 
 Both apps run at the same time, on different ports: the API on **5277** and the frontend on **5002**.
 
+## The course, step by step
+
+Notes from the [Blazor Full Course For Beginners](https://www.youtube.com/watch?v=RBVIclt4sOo&list=PLeD0-5Hw0ZJ8U7NmCqObexO-mnuts2vi1&index=4) video, in the order it covers each topic. The sections after this part ([How it works](#how-it-works)) describe the finished code in this repository.
+
+### What the course builds
+
+The app is the **game catalog** section of a company's video game store. The backend developers already stood up the **REST API** with the standard operations to create, list, update and delete games (that's the [GameStore](https://github.com/SamuelGaitkoski/GameStore) API). The job of the **frontend developer** is to build a **web UI** where **administrators** can manage the information about all the games offered by the store.
+
+The course builds this frontend **from scratch** with **Blazor** and **C#**, covering:
+
+1. What Blazor is, and how to create, run and debug a Blazor app.
+2. **Razor syntax**, to combine HTML with C# and render a list of items, styled with **Bootstrap**.
+3. Creating **Razor components** to improve the layout.
+4. **Forms and bindings** to capture data from the user, with **client-side validation**.
+5. **Dependency injection**: using built-in Blazor services in components, and reusing object instances across components.
+6. **Routing and navigation**, and **component parameters**.
+7. **Interactivity**: a dialog that reacts to user events in real time.
+8. The **configuration system** and the **asynchronous programming model**, to send requests to the backend API with an **`HttpClient`**.
+9. **Stream rendering** and **enhanced navigation** for forms, to keep the experience responsive even with a slow backend.
+
+#### Prerequisites
+
+- Basic knowledge of **C#**, Java or a similar object-oriented language.
+- The essentials of web development: **HTML** and **CSS**.
+- Software: the **.NET SDK** (everything needed to build and run .NET apps) and **Visual Studio Code**.
+
 ## How it works
 
 ### Blazor with server-side rendering
