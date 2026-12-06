@@ -1002,6 +1002,8 @@ Debugging it (a breakpoint in `HandleSubmit`, then F5) confirms the flow: after 
 
 With the browser's **developer tools** (F12, **Elements** tab) open, going from Home to New Game and back shows that **only the title and the content of the container change** (they flash): the page isn't **reloaded**. That's a built-in Blazor feature: Blazor **intercepts** the request for a new page, sends a **`fetch`** request to the server to get the HTML of the updated page, and **merges** it into the current page (**enhanced navigation**).
 
+The browser's **Network** tab shows it even more clearly. **Reloading** the home page requests everything: the page itself, the CSS, the JavaScript, the `dotnet watch` browser-refresh script, and more. Clicking **New Game** instead makes **one main request**: a **`fetch`** request to `/editgame`, asking only for the HTML of that component, which is **merged** into the current page. No other files are reloaded. This makes the site behave like a **single-page application**, with fewer reloads, which is even more noticeable once the app is **deployed** on the web.
+
 ## How it works
 
 ### Blazor with server-side rendering
