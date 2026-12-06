@@ -958,6 +958,35 @@ public void AddGame(GameDetails game)
 - **`ArgumentException.ThrowIfNullOrWhiteSpace(game.GenreId)`**: `GenreId` is nullable, and passing `null` to `int.Parse` would be a problem. This single call **throws** if it's null or empty (it should never be), so the next lines only run when `GenreId` has a value, and the compiler warning goes away.
 - Finally, **`games.Add(...)`** adds the new summary to the list.
 
+#### Submitting the form
+
+In `EditGame.razor`, a method calls `AddGame` on a `GamesClient` instance, with the **`game`** object the user populated through **binding**:
+
+```razor
+<EditForm Model="@game" FormName="editGame" OnSubmit="HandleSubmit">
+    ...
+    <button type="submit" class="btn btn-primary">Save</button>
+</EditForm>
+
+@code {
+    [SupplyParameterFromForm]
+    private GameDetails game { get; set; } = new() { ... };
+
+    private GamesClient gamesClient = new();
+
+    private void HandleSubmit()
+    {
+        gamesClient.AddGame(game);
+    }
+}
+```
+
+- **`OnSubmit="HandleSubmit"`** connects the method to the form: whenever the form is **posted back to the server**, `HandleSubmit` runs.
+- A **`button`** of **`type="submit"`** lets the user submit the form. **`btn btn-primary`** styles it (the Bootstrap docs show many variations of buttons).
+- **`[SupplyParameterFromForm]`** on `game`: binding `game` as the form's model isn't enough for Blazor to know how the data **arrives on the server** when the user submits. Since it's posted as a **form**, this attribute tells Blazor that `game` holds the **posted data**, so Blazor **populates** it with everything the user entered. Without it, `game` wouldn't get the posted values.
+
+Debugging it (a breakpoint in `HandleSubmit`, then F5) confirms the flow: after saving "Super Mario Bros. 3" (Kids and Family, $9.99, 1995-02-13), `game` has every value from the form, `AddGame` finds the genre, and the list has a **fourth** game. Nothing else happens in the browser yet, since there's no logic to go back to the home page after saving.
+
 ## How it works
 
 ### Blazor with server-side rendering
