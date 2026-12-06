@@ -1845,6 +1845,49 @@ public async Task DeleteGameAsync(int id)
 
 Everything no longer needed is removed: the **in-memory list**, the `genres` array, and the helper methods.
 
+#### Async in the components
+
+`EditGame.razor` becomes async too:
+
+```csharp
+protected override async Task OnParametersSetAsync()
+{
+    ...
+        game = await GamesClient.GetGameAsync(Id.Value);
+    ...
+}
+
+private async Task HandleSubmitAsync()
+{
+    ArgumentNullException.ThrowIfNull(game);
+
+    if (Id is null)
+    {
+        await GamesClient.AddGameAsync(game);
+    }
+    else
+    {
+        game.Id = Id.Value;
+        await GamesClient.UpdateGameAsync(game);
+    }
+
+    NavigationManager.NavigateTo("/");
+}
+```
+
+- An `async` method without any `await` gets a **warning**, so each call gets its **`await`**.
+- The form's **`OnValidSubmit`** is renamed to **`HandleSubmitAsync`** too.
+
+And so does `DeleteGame.razor`, with the **`@onclick`** updated to **`ConfirmAsync`**:
+
+```csharp
+private async Task ConfirmAsync()
+{
+    await Client.DeleteGameAsync(Game!.Id);
+    NavigationManager.Refresh();
+}
+```
+
 ## How it works
 
 ### Blazor with server-side rendering
