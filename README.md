@@ -231,6 +231,59 @@ Selecting any C# file makes the C# Dev Kit enable the **Solution Explorer**, at 
 
 Some tasks can only be done in one of them, so the course uses the right one for each task.
 
+### The generated files
+
+#### `Program.cs`: the entry point and the host
+
+`Program.cs` is the application's **entry point**, with all the **startup logic**. Its purpose is to set up the **host**, encapsulated in the **`app`** object of type **`WebApplication`**. The host encapsulates all the app's resources: the **HTTP server** implementation, **middleware** components, **logging**, **dependency injection** services, **configuration**, and so on.
+
+The file has two main sections:
+
+**1. Registering services**
+
+```csharp
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddRazorComponents();
+```
+
+- The **`builder`** is used to **register the services** the app needs, using the **dependency injection** pattern (covered later in the course).
+- **`AddRazorComponents()`** is needed so the app knows how to use **Razor components**. Calling `CreateBuilder` also enables other services.
+
+```csharp
+var app = builder.Build();
+```
+
+- **`Build()`** produces the `WebApplication` instance. It sets up the **web server** (**Kestrel** for an ASP.NET Core app), loads **configuration** from `appsettings.json`, environment variables, command-line arguments and other sources, and sets up **logging** to the console and other providers.
+
+**2. Configuring the HTTP request pipeline**
+
+Everything after `Build()` configures the **HTTP request pipeline**: how each request that comes in is handled. It uses **middleware**: pieces of the app that handle **cross-cutting concerns** for every request.
+
+```csharp
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler("/Error", createScopeForErrors: true);
+    app.UseHsts();
+}
+
+app.UseHttpsRedirection();
+
+app.UseStaticFiles();
+app.UseAntiforgery();
+
+app.MapRazorComponents<App>();
+
+app.Run();
+```
+
+- **Exception handler** (outside Development, like in production): sets the route the user is sent to when there's an **unexpected error**.
+- **`UseHsts`** (**HTTP Strict Transport Security**) and **`UseHttpsRedirection`** work together so the app only works with **HTTPS**. The course doesn't need HTTPS, but the template adds them by default.
+- **`UseStaticFiles`** serves **static files**: HTML, CSS, images, JavaScript, things that aren't generated dynamically and are sent to the browser as they are.
+- **`UseAntiforgery`** protects the site against **cross-site request forgery** (CSRF) threats. It's needed later, when working with **forms**.
+- **`MapRazorComponents<App>()`** discovers all the **Razor components** in the app, and makes **`App`** the **root component**, from which all the other components are found.
+- **`app.Run()`** starts the host, so the app is ready to receive requests.
+
 ## How it works
 
 ### Blazor with server-side rendering
