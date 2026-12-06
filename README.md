@@ -496,6 +496,32 @@ The implementation starts with the page that shows all the games in the catalog:
 - The last, empty header is for the **actions** the user can take on each row.
 - The **`tbody`** is where the rows go, once there's data. Running the app (`dotnet watch`) shows only the headers for now.
 
+#### The `GameSummary` model
+
+The games shown in the catalog are represented by a **model** class. With the **Solution Explorer** (the best way to create folders and files in C# projects), right-click the project, **New Folder** → `Models`, then right-click `Models`, **New File** → **Class** → `GameSummary`. It's called *summary* because it's a **summary view** of a game, for the catalog.
+
+```csharp
+namespace GameStore.Frontend.Models;
+
+public class GameSummary
+{
+    public int Id { get; set; }
+
+    public required string Name { get; set; }
+
+    public required string Genre { get; set; }
+
+    public decimal Price { get; set; }
+
+    public DateOnly ReleaseDate { get; set; }
+}
+```
+
+- **Namespace:** the template gives `GameStore.Frontend`, but the class lives in the `Models` folder, so it's changed to **`GameStore.Frontend.Models`**, to keep namespaces **consistent with the folders**. The **light bulb** code action **"Change namespace to..."** does it automatically.
+- **`required`** on the `string` properties: without it, the compiler **warns** that a non-nullable `string` property has no value. The options are a default value (`string.Empty`), making it nullable (`string?`), or `required`. A game should **always have a name** (and a genre), so they're `required`: any code that creates a `GameSummary` **has to set them**.
+- **`decimal`** for the price, since it holds **dollar values**.
+- **`DateOnly`** for the release date: only the **date** matters, not the time.
+
 ## How it works
 
 ### Blazor with server-side rendering
