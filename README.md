@@ -616,6 +616,17 @@ The Bootstrap docs list every available style (the **Tables** section covers tab
 
 The price column (header and cells) gets **`class="text-end"`**, to **align prices to the right**, so they line up even when some are over 100.
 
+#### Formatting the price and spacing the page
+
+- The price is rendered with **`@game.Price.ToString("C2")`**: standard C# formatting, where **`C2`** formats it as **currency** (with the currency symbol and 2 decimals), so it's clearly a price.
+- To add **space** between the content and the edges of the browser, **`MainLayout.razor`** (the component that wraps the active component) wraps the body in a Bootstrap **container**:
+
+  ```razor
+  <div class="container">
+  @Body
+  </div>
+  ```
+
 ## How it works
 
 ### Blazor with server-side rendering
