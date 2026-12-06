@@ -1750,6 +1750,31 @@ public class GenresClient(HttpClient httpClient)
 
 Debugging (stopping `dotnet watch`, then **F5**) with a breakpoint in `GamesClient` shows the injected `httpClient`, with the backend URL as its `BaseAddress`. When the server is stopped, the browser shows a message that it **lost the WebSocket connection**: that's expected now that the app uses interactive server rendering, and refreshing fixes it once the server is back.
 
+#### Configuration: moving the URL to `appsettings.json`
+
+Hardcoding the backend URL in `Program.cs` isn't ideal: when the app is deployed (to the cloud, for example), the API URL will be **different**, and changing it would require **code changes**.
+
+ASP.NET Core has better places for **configuration**. One of the most popular, especially for local development, is **`appsettings.json`**, which stores configuration in JSON. It's one of several **configuration sources**, along with **command-line arguments**, **environment variables**, **user secrets**, and cloud sources like **Azure Key Vault**. The ASP.NET Core runtime **combines** all the available sources into a single configuration object implementing **`IConfiguration`**, so the app doesn't need to know where each value comes from.
+
+`appsettings.json` is **not** the place for **credentials** or any **secret**: anyone with access to the project files could read and leak them. For secrets during local development, use the **user secrets** source (enabled by the **Secret Manager**).
+
+`appsettings.json` gets a new key (it could have any name):
+
+```json
+"GameStoreApiUrl": "http://localhost:5274",
+```
+
+And `Program.cs` reads it from **`builder.Configuration`**:
+
+```csharp
+var gameStoreApiUrl = builder.Configuration["GameStoreApiUrl"] ??
+    throw new Exception("GameStoreApiUrl is not set");
+```
+
+- The value may be **`null`** (if the key is missing, or no source provides it), so the compiler warns. **`??`** **throws** an exception in that case, so the next lines never run without a URL.
+
+A breakpoint after that line shows the URL now comes from `appsettings.json`, not from C#. When deployed, the key can be populated from any other configuration source, without touching the code.
+
 ## How it works
 
 ### Blazor with server-side rendering
