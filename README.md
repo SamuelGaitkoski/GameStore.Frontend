@@ -1911,6 +1911,53 @@ protected override async Task OnInitializedAsync()
 
 After restarting the app, creating "Mario Kart 8 Deluxe" (Racing, $49.99, 2014-05-29) uses genres **from the backend**, and the game is **saved in the backend**: sending the GET request in `games.http` shows it with its new id. **Deleting** a game works too.
 
+#### Genre ids as numbers: a JSON converter
+
+**Editing** a game fails. Sending `GET /games/1` in `games.http` shows why: the backend returns **`genreId`** as a **number**, but `GenreId` in `GameDetails` is a **string**. The simplest fix is a **JSON converter**.
+
+In the Solution Explorer, a new **`Converters`** folder at the root of the project gets a class **`StringConverter`** (namespace fixed to `GameStore.Frontend.Converters`):
+
+```csharp
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace GameStore.Frontend.Converters;
+
+public class StringConverter : JsonConverter<string?>
+{
+    public override string? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    {
+        if (reader.TokenType == JsonTokenType.Number)
+        {
+            return reader.GetInt32().ToString();
+        }
+
+        return reader.GetString();
+    }
+
+    public override void Write(Utf8JsonWriter writer, string? value, JsonSerializerOptions options)
+    {
+        writer.WriteStringValue(value);
+    }
+}
+```
+
+- It extends **`JsonConverter<string?>`**: it converts values into a **nullable string**. **`Ctrl+.`** → **Implement abstract class** adds the two methods to implement.
+- **`Read`**: if the JSON token is a **number**, it's read as an **`int`** and turned into a **string**. Otherwise it's read as a string; no other case is handled.
+- **`Write`** handles writing values back to JSON, which isn't causing trouble, so it just writes the value as a string.
+
+`GameDetails` uses it on `GenreId`:
+
+```csharp
+[Required(ErrorMessage = "The Genre field is required.")]
+[JsonConverter(typeof(StringConverter))]
+public string? GenreId { get; set; }
+```
+
+From then on, whenever JSON is **deserialized** into a `GameDetails` and `GenreId` is a number, the converter turns it into a string. Editing FIFA 23 now loads its genre (Sports), and changing its price to $59.99 and saving **updates it in the backend**.
+
+With this, the frontend is **fully integrated** with the backend, and the app is technically complete.
+
 ## How it works
 
 ### Blazor with server-side rendering
