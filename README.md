@@ -925,6 +925,39 @@ Both `Home.razor` and `EditGame.razor` declare **`@using Clients`** and **`@usin
 
 Any namespace added there is available in **every component**. Blazor then points out that the `@using` directives in each component are **already defined**, so they're removed from `Home.razor` and `EditGame.razor`.
 
+#### Adding games to `GamesClient`
+
+To submit the form's data and add the new game to the list, `GamesClient` needs a **public method**: the list is **private**, so that's the only way a component can add to it.
+
+```csharp
+private readonly Genre[] genres = new GenresClient().GetGenres();
+
+public void AddGame(GameDetails game)
+{
+    ArgumentException.ThrowIfNullOrWhiteSpace(game.GenreId);
+    var genre = genres.Single(genre => genre.Id == int.Parse(game.GenreId));
+
+    var gameSummary = new GameSummary
+    {
+        Id = games.Count + 1,
+        Name = game.Name,
+        Genre = genre.Name,
+        Price = game.Price,
+        ReleaseDate = game.ReleaseDate
+    };
+
+    games.Add(gameSummary);
+}
+```
+
+- It receives a **`GameDetails`** (what the edit form uses), but the list holds **`GameSummary`** items, so it's **transformed** into a `GameSummary` first.
+- **`Id`**: since it's just an **in-memory list** (a step towards using the backend), the id is simply **`games.Count + 1`**.
+- **`Genre`**: `GameSummary` has the genre **name**, but `GameDetails` has the genre **id** the user selected. To turn the id into the name:
+  - A second array holds the **genres**, retrieved with a **temporary instance** of `GenresClient` (the list is static for now).
+  - **`Single(...)`** finds the genre whose `Id` matches **`int.Parse(game.GenreId)`**.
+- **`ArgumentException.ThrowIfNullOrWhiteSpace(game.GenreId)`**: `GenreId` is nullable, and passing `null` to `int.Parse` would be a problem. This single call **throws** if it's null or empty (it should never be), so the next lines only run when `GenreId` has a value, and the compiler warning goes away.
+- Finally, **`games.Add(...)`** adds the new summary to the list.
+
 ## How it works
 
 ### Blazor with server-side rendering
