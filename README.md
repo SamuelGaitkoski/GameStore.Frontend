@@ -1171,6 +1171,38 @@ builder.Services.AddSingleton<GenresClient>();
 
 After restarting `dotnet watch` again (it can get confused when injected services change), the genres show up in the dropdown and new games are saved and listed.
 
+### Validating the form
+
+#### Data annotations on `GameDetails`
+
+Saving the form with no values fails: there's no name, no genre, and other values that make no sense. `HandleSubmit` could check each property by hand, but Blazor has a simpler way: **data annotations**. Each property of the model is **annotated** with the rules that apply to it, and any form bound to the model enforces them.
+
+```csharp
+using System.ComponentModel.DataAnnotations;
+
+public class GameDetails
+{
+    public int Id { get; set; }
+
+    [Required]
+    [StringLength(50)]
+    public required string Name { get; set; }
+
+    [Required]
+    public string? GenreId { get; set; }
+
+    [Range(1, 100)]
+    public decimal Price { get; set; }
+
+    public DateOnly ReleaseDate { get; set; }
+}
+```
+
+- The attributes live in **`System.ComponentModel.DataAnnotations`** (added with `Ctrl+.`).
+- **`[Required]`**: the user must enter a **name** and pick a **genre**.
+- **`[StringLength(50)]`**: the name can't be longer than **50 characters**.
+- **`[Range(1, 100)]`**: no game costs more than **$100**, and there are no free games or negative prices.
+
 ## How it works
 
 ### Blazor with server-side rendering
