@@ -580,6 +580,42 @@ So the code switches **HTML → C# → HTML → C#** as needed, which makes rend
 
 When a change is too big for **`dotnet watch`** to apply on the fly, it asks whether to **restart** the app (**Yes / No / Always / Never**). Choosing **Always** makes it restart automatically from then on.
 
+### Styling with Bootstrap
+
+The table works but looks **really ugly**. Razor components can use **CSS** too, but there's no need to write it by hand: **Bootstrap** ([getbootstrap.com](https://getbootstrap.com)), a popular **web UI framework**, styles a site in minutes. The Blazor templates themselves come with Bootstrap, so it's handy to know it.
+
+#### Adding Bootstrap to the app
+
+From the **Quick start** in the Bootstrap docs, two elements are added to **`App.razor`**, the root HTML of the single-page app:
+
+1. The **stylesheet** `<link>`, in the `<head>`, next to the other stylesheets:
+
+   ```html
+   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="..." crossorigin="anonymous">
+   ```
+
+2. The **JavaScript** bundle, in the `<body>`, right under the `blazor.web.js` script, since Bootstrap has **dynamic behaviors** activated via JavaScript:
+
+   ```html
+   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="..." crossorigin="anonymous"></script>
+   ```
+
+Bootstrap is **versioned** (the course uses **5.3.3**). Now every component can use all of Bootstrap's styles and JavaScript functions.
+
+#### Styling the table
+
+The Bootstrap docs list every available style (the **Tables** section covers tables). The course uses:
+
+```razor
+<table class="table table-striped table-bordered table-hover">
+    <thead class="table-dark">
+```
+
+- **`table`**: a Bootstrap table. **`table-striped`**: striped rows. **`table-bordered`**: borders. **`table-hover`**: a small animation when hovering over rows.
+- **`table-dark`** on the `thead`: a **dark** (black) header.
+
+The price column (header and cells) gets **`class="text-end"`**, to **align prices to the right**, so they line up even when some are over 100.
+
 ## How it works
 
 ### Blazor with server-side rendering
