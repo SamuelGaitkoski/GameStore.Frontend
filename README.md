@@ -1632,6 +1632,17 @@ The **Delete** button calls it with **`@onclick`**:
 
 But clicking **Delete** **doesn't work**. That's expected at this point, and it has to do with how **interactivity** works in Blazor.
 
+### Render modes and interactivity
+
+#### The four render modes
+
+Every component in a Blazor web app adopts a **render mode**, which determines its **hosting model**: **where** it's rendered and whether it's **interactive**. There are four:
+
+- **Static server-side rendering (static SSR)**: the mode used so far. When the browser sends an HTTP request, the components render **HTML** on the server into the response, with **no interactivity**: if the user clicks a button, nothing happens, since there can't be event handlers for it. It's the **default** for all components, and best for websites whose content doesn't change often and need no real-time interaction. It **scales** well (no **WebSocket** connections, no **WebAssembly** downloads) and enables **enhanced navigation** by default, giving SPA-like responsiveness with server-rendered HTML.
+- **Interactive server-side rendering (interactive SSR)**: components are rendered on the server like static SSR, but can **handle UI events** with **C#** instead of JavaScript. Blazor opens a **WebSocket** connection (via **SignalR**) between the browser and the server: when the user clicks a button, the event reaches the server through it, and the resulting HTML comes back the same way. Best for apps that need **real-time interactivity** but process events on the **server** to use its resources, or when WebAssembly isn't practical because the app is too big to download.
+- **Client-side rendering (CSR)**: components are rendered in the **browser** with **Blazor WebAssembly**. **WebAssembly** lets code written in other languages run in the browser, and Blazor WebAssembly includes a **.NET runtime** that's downloaded and **cached** in the browser with the app. UI events are handled **entirely in the browser**, and the app can even work **offline** once cached. Best for **rich real-time interactivity** without constant server communication.
+- **Automatic rendering (Auto)**: decided at **run time**. Components first render with **interactive SSR**, while Blazor downloads and caches the .NET runtime and the app in the background; on later visits they render in the browser with **WebAssembly**. It optimizes the **initial load time** and gives rich interactivity, without the user noticing the switch.
+
 ## How it works
 
 ### Blazor with server-side rendering
