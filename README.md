@@ -1069,6 +1069,16 @@ The benefits:
 - With **Minimal APIs**, dependencies can also be injected as **parameters** of the endpoints.
 - It opens the door to **dependency inversion**.
 
+#### Dependency inversion
+
+The **dependency inversion principle** says code should depend on **abstractions**, not on **concrete implementations**.
+
+Say the app moves to the cloud and `MyService` should send logs to a cloud service with a new **`CloudLogger`** class. Instead of changing `MyService` to use `CloudLogger` directly, `MyService` depends on a new **`ILogger`** interface that provides all the logging functionality it needs, and both `MyLogger` and `CloudLogger` **implement** it. `MyService` then receives an `ILogger` in its constructor.
+
+- Dependencies can be **swapped** (`MyLogger`, `CloudLogger`, or any future logger) **without modifying** the class that uses them. Each logger only has to implement the interface.
+- `MyService` is much easier to **test**, since the logger can be **mocked or stubbed**.
+- The code is **cleaner**, easier to **modify** and easier to **reuse**.
+
 ## How it works
 
 ### Blazor with server-side rendering
