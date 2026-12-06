@@ -749,6 +749,43 @@ A new Razor component, used both for **creating** new games and, later, for **ed
 - It must be a **routable** component, so users can reach it: the **`@page "/editgame"`** directive tells Blazor the route that renders it.
 - **`<PageTitle>`** and the **`h3`** say **New Game** for now. Later they change **dynamically** to show either "New Game" or "Edit" depending on what the user wants to do.
 
+#### The `GameDetails` model
+
+The form needs a **model** to bind to. `GameSummary` is very similar, but with one key difference: the user picks the genre from a **dropdown list**, so the form captures the **genre id**, not the genre name. So there's a new model, **`GameDetails`**, created by **copying and pasting** `GameSummary` in the File Explorer:
+
+```csharp
+public class GameDetails
+{
+    public int Id { get; set; }
+
+    public required string Name { get; set; }
+
+    public string? GenreId { get; set; }
+
+    public decimal Price { get; set; }
+
+    public DateOnly ReleaseDate { get; set; }
+}
+```
+
+- **`GenreId`** replaces `Genre`. It's **not `required`**: it doesn't need a value all the time.
+- It's a **`string?`**, even though the genre id is a number. An `int` would cause problems with the **initial value** of the dropdown, which is **empty**: an `int` can only be a number (`0`), which doesn't map well to the dropdown. A **nullable string** can start as `null` (nothing selected), and the string type ties very well into the way values are bound to the **`InputSelect`** component.
+
+In `EditGame.razor`, the `@code` section creates the instance of `GameDetails` the form binds to (with **`@using Models`** at the top):
+
+```razor
+@code {
+    private GameDetails game { get; set; } = new()
+    {
+        Name = string.Empty,
+        ReleaseDate = DateOnly.FromDateTime(DateTime.UtcNow)
+    };
+}
+```
+
+- **`Name`** is `required`, so just `new()` isn't enough: the compiler says the property must contain a non-null value. It starts as **`string.Empty`**.
+- **`ReleaseDate`** starts with **today's date**, instead of a random date.
+
 ## How it works
 
 ### Blazor with server-side rendering
