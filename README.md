@@ -1087,6 +1087,18 @@ When a new request arrives, should `IServiceProvider` create a **new** `MyLogger
 - **Scoped** (**`AddScoped`**): for services that keep **state shared** by the classes taking part in **one HTTP request**. Created **once per HTTP request** and reused within it; a new request gets a brand new, unrelated instance.
 - **Singleton** (**`AddSingleton`**): for services that are **expensive to create**, or keep state shared by **everything that requests them** for the whole life of the app. Created the **first time** it's requested and **reused** by every class and every request **until the app shuts down**.
 
+### Sharing one `GamesClient` with dependency injection
+
+#### Why each component has its own list
+
+With a breakpoint in `Home`'s `OnInitialized` and another where `EditGame` adds the game, a debugging session (`Ctrl+C` to stop `dotnet watch`, then **F5**) shows what's going on:
+
+- In `EditGame`, `gamesClient` has **three** games, and **four** after `AddGame`.
+- Continuing shows a **`NavigationException`**. That's normal: it happens when navigating from one page to another.
+- Back in `Home`'s `OnInitialized`, `client` has only **three** games.
+
+`Home.razor` and `EditGame.razor` each **create their own instance** of `GamesClient` (`new()`), so the data added in one component never reaches the other. The fix is to use dependency injection to **reuse the same instance** in both.
+
 ## How it works
 
 ### Blazor with server-side rendering
