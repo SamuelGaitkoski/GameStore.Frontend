@@ -430,6 +430,16 @@ It builds the project if needed, starts it, and prints the **host and port**, wh
 
 In production, HTTPS (SSL) is normally handled by an **API gateway** that does **TLS termination**, and the app can keep running on HTTP behind it.
 
+#### Live changes with `dotnet watch` (hot reload)
+
+```bash
+dotnet watch
+```
+
+`dotnet watch` builds and runs the app, then **watches the files**. When a file changes, it applies the change with **hot reload**, and the browser **refreshes automatically**, without restarting the app. For example, changing `Hello, world!` to `Hello, Blazor!` in `Home.razor`, or the `<PageTitle>` to `Game Store`, shows up in the browser right away.
+
+It's not perfect: bigger changes can't be hot reloaded and need a full **restart**. The course uses it where the changes aren't too complicated.
+
 ## How it works
 
 ### Blazor with server-side rendering
