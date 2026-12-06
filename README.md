@@ -914,6 +914,17 @@ The options of the `InputSelect` are generated **dynamically** with Razor syntax
 
 As in `Home`, the compiler warns that `genres` may be **`null`** the first time the page loads, so the whole form goes inside an **`@if (genres is null)`** that shows **`<p><em>Loading...</em></p>`**, with the form in the **`else`**.
 
+#### Centralizing namespaces in `_Imports.razor`
+
+Both `Home.razor` and `EditGame.razor` declare **`@using Clients`** and **`@using Models`** at the top. Instead of repeating them in every component, they go into **`_Imports.razor`**, the file with the **common imports** for the whole project:
+
+```razor
+@using GameStore.Frontend.Clients
+@using GameStore.Frontend.Models
+```
+
+Any namespace added there is available in **every component**. Blazor then points out that the `@using` directives in each component are **already defined**, so they're removed from `Home.razor` and `EditGame.razor`.
+
 ## How it works
 
 ### Blazor with server-side rendering
