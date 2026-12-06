@@ -1775,6 +1775,23 @@ var gameStoreApiUrl = builder.Configuration["GameStoreApiUrl"] ??
 
 A breakpoint after that line shows the URL now comes from `appsettings.json`, not from C#. When deployed, the key can be populated from any other configuration source, without touching the code.
 
+#### Asynchronous programming
+
+Before using `HttpClient`'s methods, there's one more concept: the **asynchronous programming model** of Blazor and ASP.NET Core, needed whenever the app uses libraries that talk to processes or services **outside** the application.
+
+Think of making **breakfast**: heat the pan and fry the eggs, then toast the bread and spread jam or peanut butter, then pour orange juice. Doing one thing at a time takes about **30 minutes**. In a rush, you'd heat the pan, start the toaster while it heats, pour the juice meanwhile, and go back to the eggs and the toast when each is ready: about **15 minutes**.
+
+- The first way is **synchronous**: no task starts until the previous one is complete.
+- The second is **asynchronous**: you don't wait for a task to finish before starting the next. You start as many as you can, and turn your attention to each one when it's ready.
+
+In ASP.NET Core, when a request arrives, the Razor component handles it **asynchronously**, so the **Kestrel** web server is immediately free to handle the next request. The component calls `HttpClient` asynchronously, which requests data from the backend API asynchronously. When the API returns the data, `HttpClient` **resumes**, sends it to the component, which resumes, prepares the HTML and sends it back to the server, which responds to the original request.
+
+The benefits:
+
+- Better **performance** and **responsiveness**, since calls aren't **blocked** waiting, and are free for other work.
+- Better **scalability**: the app handles more requests and users at the same time, without getting bogged down waiting for **I/O** operations.
+- **`Task`** objects with the **`async`** and **`await`** keywords make asynchronous code simple and intuitive to write, instead of dealing with **threads** and **callbacks** directly.
+
 ## How it works
 
 ### Blazor with server-side rendering
