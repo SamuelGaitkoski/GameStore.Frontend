@@ -284,6 +284,63 @@ app.Run();
 - **`MapRazorComponents<App>()`** discovers all the **Razor components** in the app, and makes **`App`** the **root component**, from which all the other components are found.
 - **`app.Run()`** starts the host, so the app is ready to receive requests.
 
+#### `App.razor`: the root component
+
+The `App` component in `Program.cs` is **`Components/App.razor`**. It's the **root component**, which defines the **main layout** of the app. A Blazor app is like a single-page app because there's always **just one page**, and it's this one.
+
+For the most part, it's a **standard HTML page**: the HTML declaration, a `<head>` with metadata, `<base>` and `<link>` elements, and a `<body>`. Two elements are different, because they're **Razor components** too:
+
+- **`<HeadOutlet />`**: other components can use it to **render things into the `<head>`**. For example, when a component declares a **`<PageTitle>`**, the title is rendered where `HeadOutlet` is.
+- **`<Routes />`**: the component defined in **`Routes.razor`**. This shows that components can be **nested** one inside another.
+
+#### `Routes.razor`: routing
+
+`Routes` is a very important component found in really any Blazor app: it sets up **routing**, rendering the page that matches the **address requested** in the browser.
+
+```razor
+<Router AppAssembly="typeof(Program).Assembly">
+    <Found Context="routeData">
+        <RouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)" />
+        <FocusOnNavigate RouteData="routeData" Selector="h1" />
+    </Found>
+</Router>
+```
+
+- **`Router`** looks for components in the **assembly** where the app is running.
+- **`Found`** is used when the component to render was found. Its context provides the **`routeData`**, with everything about the requested component.
+- **`RouteView`** receives that route data and **renders the component dynamically**, inside the **`DefaultLayout`**: the layout component that **wraps** the rendered component, here `MainLayout`.
+- **`FocusOnNavigate`** sets the **initial focus** in the rendered component (here, on its `h1`).
+
+#### `MainLayout.razor`: the layout
+
+`Components/Layout/MainLayout.razor`:
+
+```razor
+@inherits LayoutComponentBase
+
+@Body
+```
+
+- **`@inherits LayoutComponentBase`** makes it a **layout component**: one that can render the content of any other component passed into it.
+- **`@Body`** (Razor syntax) is the fragment of HTML rendered inside the layout: the component found by the router, passed through `RouteView`. More things can be added around it (it's empty for now, other than the body).
+
+#### `Home.razor` and `Error.razor`: the pages
+
+The pages are in `Components/Pages`. **`Home.razor`** is the main page:
+
+```razor
+@page "/"
+
+<PageTitle>Home</PageTitle>
+
+<h1>Hello, world!</h1>
+```
+
+- **`@page "/"`** defines the **route** the page responds to, here the root.
+- **`<PageTitle>`** sets the page title, working together with `<HeadOutlet />` in `App.razor` to render it in the `<head>`.
+
+**`Error.razor`** (`@page "/Error"`) renders **unexpected errors**. It works with `Program.cs`: outside Development, the **exception handler middleware** redirects to `/Error`, which maps to this component.
+
 ## How it works
 
 ### Blazor with server-side rendering
