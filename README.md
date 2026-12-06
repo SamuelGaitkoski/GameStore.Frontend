@@ -1792,6 +1792,33 @@ The benefits:
 - Better **scalability**: the app handles more requests and users at the same time, without getting bogged down waiting for **I/O** operations.
 - **`Task`** objects with the **`async`** and **`await`** keywords make asynchronous code simple and intuitive to write, instead of dealing with **threads** and **callbacks** directly.
 
+#### Getting the games from the backend: `GetGamesAsync`
+
+`GetGames` in `GamesClient` now uses the `HttpClient` to get the list of games from the backend:
+
+```csharp
+public async Task<GameSummary[]> GetGamesAsync()
+    => await httpClient.GetFromJsonAsync<GameSummary[]>("games") ?? [];
+```
+
+- **`GetFromJsonAsync<GameSummary[]>`** sends a GET request and **deserializes** the returned JSON into the given type: a **`GameSummary` array**.
+- Its parameter is the **route** in the backend. All the games endpoints go to **`games`** (as seen in `games.http`).
+- Like all async methods, it doesn't return the array but a **`Task`** of it. The simplest way to work with tasks is the **`async`** and **`await`** keywords: the method returns **`Task<GameSummary[]>`**, is marked **`async`**, and **`await`**s the call. They add some **syntactic sugar** to make working with the task and with asynchronous programming easier.
+  - When a method just calls another async method right away, you may get away without `async`/`await`. But when starting out, it's better to **always use them**, and only skip them later, once familiar with all the implications.
+- `GetFromJsonAsync` returns a **nullable** array, so **`?? []`** returns an **empty array** if it's `null`, which the Razor component handles just fine.
+- The **`Async` suffix** is the C# convention for asynchronous methods. It's not required, but it signals to callers that the method is asynchronous and returns a task.
+
+`Home.razor` changes to call it. Once you start using async methods, the callers have to become async too, all the way up the call chain (**async all the way**):
+
+```csharp
+protected override async Task OnInitializedAsync()
+{
+    games = await Client.GetGamesAsync();
+}
+```
+
+With the backend API running (it has to be, or there's nothing to talk to), `dotnet watch` and a refresh show the games **coming from the backend**, not from the in-memory list. Only minimal changes to the Razor components were needed, because the data logic is **encapsulated** in `GamesClient`.
+
 ## How it works
 
 ### Blazor with server-side rendering
