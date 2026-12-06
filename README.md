@@ -1591,6 +1591,47 @@ private string GetDeleteModalId(GameSummary game)
 
 After restarting the app, each row has a delete button. Clicking it opens the modal with that game's title ("Delete Street Fighter II?") and **Cancel** / **Delete**; **Cancel** and **Delete** both close it. In the browser's developer tools (**Elements**), every row's cell holds its modal with **`display: none`**, waiting for its button; clicking the button switches it to **show**.
 
+#### Deleting the game: `DeleteGame` in `GamesClient`
+
+`GamesClient` gets a method to delete a game, reusing the helper:
+
+```csharp
+public void DeleteGame(int id)
+{
+    var game = GetGameSummaryById(id);
+    games.Remove(game);
+}
+```
+
+`DeleteGame.razor` **injects** the client and the `NavigationManager`, and gets a method to confirm the deletion:
+
+```razor
+@inject GamesClient Client
+@inject NavigationManager NavigationManager
+
+...
+
+    private void Confirm()
+    {
+        Client.DeleteGame(Game!.Id);
+        NavigationManager.Refresh();
+    }
+```
+
+- `Game` may be `null` for the compiler, but it's surely set, since it came as a parameter. Instead of an `ArgumentNullException` check, the **null-forgiving operator** (**`!`**) tells the compiler not to worry about it.
+- **`NavigationManager.Refresh()`** refreshes the page after deleting. `DeleteGame` is **nested** in `Home`, so it refreshes the **whole page**, and the deleted game disappears from the table.
+
+The **Delete** button calls it with **`@onclick`**:
+
+```razor
+<button type="button"
+        class="btn btn-primary"
+        data-bs-dismiss="modal"
+        @onclick="@Confirm">Delete</button>
+```
+
+But clicking **Delete** **doesn't work**. That's expected at this point, and it has to do with how **interactivity** works in Blazor.
+
 ## How it works
 
 ### Blazor with server-side rendering
