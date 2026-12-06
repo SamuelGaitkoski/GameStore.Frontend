@@ -1079,6 +1079,14 @@ Say the app moves to the cloud and `MyService` should send logs to a cloud servi
 - `MyService` is much easier to **test**, since the logger can be **mocked or stubbed**.
 - The code is **cleaner**, easier to **modify** and easier to **reuse**.
 
+#### Service lifetimes
+
+When a new request arrives, should `IServiceProvider` create a **new** `MyLogger` or **reuse** the same one? And what about another service in the same request that also depends on `MyLogger`? That's decided by the **service lifetime**, chosen when registering the dependency. There are three:
+
+- **Transient** (**`AddTransient`**): for **lightweight, stateless** services. A **new instance** is created **every time** one is requested from `IServiceProvider`: each request, and each class within a request, gets its own.
+- **Scoped** (**`AddScoped`**): for services that keep **state shared** by the classes taking part in **one HTTP request**. Created **once per HTTP request** and reused within it; a new request gets a brand new, unrelated instance.
+- **Singleton** (**`AddSingleton`**): for services that are **expensive to create**, or keep state shared by **everything that requests them** for the whole life of the app. Created the **first time** it's requested and **reused** by every class and every request **until the app shuts down**.
+
 ## How it works
 
 ### Blazor with server-side rendering
