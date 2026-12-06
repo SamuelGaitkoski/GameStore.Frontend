@@ -155,6 +155,37 @@ Say the user clicks a link to the page that **edits an item**:
 
 Since everything happens in a **single page**, with **no page reloads**, a Blazor app works like a **single-page application** that preserves more of the page state, so pages load **faster and more efficiently** than in traditional websites. This feature is called **enhanced navigation**.
 
+### Setting up the development environment
+
+#### Checking the .NET SDK
+
+Open the VS Code terminal (**Terminal > New Terminal**). Shortcuts to toggle it:
+
+| Shortcut | Windows | macOS |
+| --- | --- | --- |
+| Toggle terminal | `Ctrl+`` ` | `Ctrl+`` ` |
+| Toggle panel (terminal) | `Ctrl+J` | `Cmd+J` |
+
+The **.NET CLI**, which comes with the SDK, can verify the installation:
+
+```bash
+dotnet --version   # the installed SDK version
+dotnet --info      # the version plus everything about the SDKs and runtimes installed
+```
+
+If neither command shows an error, the .NET installation is correct.
+
+#### The C# Dev Kit extension
+
+In the **Extensions** view, search for **C# Dev Kit** (by Microsoft) and install it. It adds productivity improvements for C# projects in VS Code: wizards to create projects and C# files, a **Solution Explorer**, a **Test Explorer** to run unit tests, and more.
+
+Installing it also installs:
+
+- The **C#** extension, which provides the actual **C# language support**.
+- The **.NET Install Tool**, which provides a version of the .NET runtime or SDK to any other extension that needs it.
+
+That's all that's needed to start doing Blazor development in VS Code. (The **Material Icon Theme** extension, used in the video, only makes the file icons look better and is optional.)
+
 ## How it works
 
 ### Blazor with server-side rendering
