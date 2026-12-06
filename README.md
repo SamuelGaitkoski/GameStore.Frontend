@@ -186,6 +186,42 @@ Installing it also installs:
 
 That's all that's needed to start doing Blazor development in VS Code. (The **Material Icon Theme** extension, used in the video, only makes the file icons look better and is optional.)
 
+### Creating the Blazor project
+
+#### With the Command Palette
+
+With the C# Dev Kit installed, the **Command Palette** (**View > Command Palette**, or `Ctrl+Shift+P` on Windows / `Cmd+Shift+P` on macOS) has **.NET** commands: typing `.NET` shows options like **New Project**, which lists the templates available on the machine.
+
+The template to use is **Blazor Web App**, the latest and newer way to create Blazor projects (not **Blazor WebAssembly Standalone App**, the previous way). But the Command Palette offers few options when creating the project, so the course uses the **.NET CLI** instead, which is much more powerful.
+
+#### With the .NET CLI
+
+1. Open the folder to work in: **File > Open Folder**, and create a new **`GameStore`** directory (any location works). VS Code opens in the context of that folder, which becomes the **workspace**.
+2. Open the terminal: it opens in the context of `GameStore` too.
+3. List the available templates (the CLI shows more than the Command Palette):
+
+   ```bash
+   dotnet new list
+   ```
+
+4. See the options of the Blazor template (Blazor is very flexible, so there are many):
+
+   ```bash
+   dotnet new blazor --help
+   ```
+
+5. Create the project:
+
+   ```bash
+   dotnet new blazor --interactivity None --empty -n GameStore.Frontend
+   ```
+
+   - **`--interactivity None`**: no interactivity enabled yet (it's added later in the course).
+   - **`--empty`**: only the **minimum set of files**, with no sample pages.
+   - **`-n GameStore.Frontend`**: the project name, since it's the **frontend**.
+
+The idea is to start with the **minimal possible Blazor app**, without files and configuration that aren't understood yet, and add things **little by little, like Lego pieces**.
+
 ## How it works
 
 ### Blazor with server-side rendering
