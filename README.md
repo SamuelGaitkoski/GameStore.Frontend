@@ -1484,7 +1484,7 @@ It's just CSS the app can use. In `Home.razor`, the cell prepared for actions ge
 
 ```razor
 <td>
-    <div class="d-flex">
+    <div>
         <a class="btn btn-primary me-2" role="button" href="@GameUrl(game.Id)">
             <i class="bi bi-pencil"></i>
         </a>
