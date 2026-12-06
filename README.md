@@ -1643,6 +1643,33 @@ Every component in a Blazor web app adopts a **render mode**, which determines i
 - **Client-side rendering (CSR)**: components are rendered in the **browser** with **Blazor WebAssembly**. **WebAssembly** lets code written in other languages run in the browser, and Blazor WebAssembly includes a **.NET runtime** that's downloaded and **cached** in the browser with the app. UI events are handled **entirely in the browser**, and the app can even work **offline** once cached. Best for **rich real-time interactivity** without constant server communication.
 - **Automatic rendering (Auto)**: decided at **run time**. Components first render with **interactive SSR**, while Blazor downloads and caches the .NET runtime and the app in the background; on later visits they render in the browser with **WebAssembly**. It optimizes the **initial load time** and gives rich interactivity, without the user noticing the switch.
 
+#### Enabling interactive server rendering
+
+The delete dialog doesn't work because the app uses the default **static SSR**: there's no C# code that can handle the **click** on Delete. The fix is to enable **interactive server-side rendering**.
+
+First, `Program.cs` registers the required services and enables the render mode:
+
+```csharp
+builder.Services.AddRazorComponents()
+                .AddInteractiveServerComponents();
+
+...
+
+app.MapRazorComponents<App>()
+   .AddInteractiveServerRenderMode();
+```
+
+- **`AddInteractiveServerComponents()`** registers the services behind every component that uses interactive server rendering.
+- **`AddInteractiveServerRenderMode()`** actually **enables** the mode.
+
+Render modes can be set for the **whole app**, but ideally they're set **per component**, only where needed. `DeleteGame.razor` needs to be interactive:
+
+```razor
+@rendermode InteractiveServer
+```
+
+This is a heavy change in the way the app works, so it's worth **restarting `dotnet watch`**. Now clicking **Delete** in the dialog **deletes the game**.
+
 ## How it works
 
 ### Blazor with server-side rendering
