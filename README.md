@@ -1320,6 +1320,50 @@ public int? Id { get; set; }
 - It's **nullable**: it's `null` when the component is created for a new game, and populated from the route otherwise.
 - **`[Parameter]`** makes it a **component parameter**, so Blazor **populates it** with the id from the route when the component is created.
 
+#### Loading the game in `OnParametersSet`
+
+The form now needs an **empty game** for a new game, or a game **populated** with existing data when editing. So `game` is no longer initialized in its declaration:
+
+```csharp
+[SupplyParameterFromForm]
+private GameDetails? game { get; set; }
+```
+
+Instead, it's created in another **lifecycle method**, **`OnParametersSet`**, which runs once the parameters (`Id`) are set:
+
+```csharp
+protected override void OnParametersSet()
+{
+    if (game is not null)
+    {
+        return;
+    }
+
+    if (Id is not null)
+    {
+        game = GamesClient.GetGame(Id.Value);
+    }
+    else
+    {
+        game = new()
+        {
+            Name = string.Empty,
+            ReleaseDate = DateOnly.FromDateTime(DateTime.UtcNow)
+        };
+    }
+}
+```
+
+- With an **`Id`**, the game comes from **`GetGame`**; without one, it's a **new** empty game, as before.
+- **`if (game is not null) return;`** isn't obvious but is important: `OnParametersSet` runs both when the user **opens** the form and when the user **submits** it, **before** `HandleSubmit`. Without this check, the posted data would be **overwritten** by a fresh or reloaded game. If `game` isn't `null`, it was **posted by the user** (thanks to `[SupplyParameterFromForm]`), so there's nothing to load and the submission continues to `HandleSubmit`.
+
+Since `game` can now be `null`, the compiler warns in a few places:
+
+- In **`HandleSubmit`**, **`ArgumentNullException.ThrowIfNull(game);`** makes sure it never continues with a `null` game.
+- In the markup, the **loading** check becomes **`@if (genres is null || game is null)`**.
+
+After restarting the app, **New Game** still shows an empty form, and **`/editgame/1`** loads every detail of the first game (Street Fighter II: genre, price and even release date). **`/editgame/2`** shows the second one.
+
 ## How it works
 
 ### Blazor with server-side rendering
