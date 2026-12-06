@@ -1426,6 +1426,50 @@ private GameSummary GetGameSummaryById(int id)
 - It returns a **non-nullable** `GameSummary`, thanks to the null check.
 - Private helper methods go **at the end** of the class: a good convention, since what matters most are the **public** methods at the top.
 
+#### Updating a game: `UpdateGame`
+
+With the helpers in place, `GamesClient` gets the method to update an existing game:
+
+```csharp
+public void UpdateGame(GameDetails updatedGame)
+{
+    var genre = GetGenreById(updatedGame.GenreId);
+    GameSummary existingGame = GetGameSummaryById(updatedGame.Id);
+
+    existingGame.Name = updatedGame.Name;
+    existingGame.Genre = genre.Name;
+    existingGame.Price = updatedGame.Price;
+    existingGame.ReleaseDate = updatedGame.ReleaseDate;
+}
+```
+
+- It needs the **genre** (for its name) and the **existing `GameSummary`**, then updates each property.
+
+`HandleSubmit` in `EditGame.razor` adds or updates depending on the `Id`:
+
+```csharp
+private void HandleSubmit()
+{
+    ArgumentNullException.ThrowIfNull(game);
+
+    if (Id is null)
+    {
+        GamesClient.AddGame(game);
+    }
+    else
+    {
+        game.Id = Id.Value;
+        GamesClient.UpdateGame(game);
+    }
+
+    NavigationManager.NavigateTo("/");
+}
+```
+
+- **`game.Id = Id.Value`**: the posted game **has no id**. The user posts the name, genre, price and release date, but the id isn't anywhere in the form, so it's set **manually** from the route parameter before updating.
+
+After restarting the app (to clear the duplicated row), editing game 1 to "Street Fighter II Turbo" at $9.97 and saving **modifies** the existing row, with no repetition.
+
 ## How it works
 
 ### Blazor with server-side rendering
