@@ -1099,6 +1099,52 @@ With a breakpoint in `Home`'s `OnInitialized` and another where `EditGame` adds 
 
 `Home.razor` and `EditGame.razor` each **create their own instance** of `GamesClient` (`new()`), so the data added in one component never reaches the other. The fix is to use dependency injection to **reuse the same instance** in both.
 
+#### Injecting and registering `GamesClient`
+
+`Home.razor` **injects** the client with `@inject`, like `NavigationManager` in `EditGame`, instead of creating it:
+
+```razor
+@inject GamesClient Client
+
+...
+
+@code {
+    private GameSummary[]? games;
+
+    protected override void OnInitialized()
+    {
+        games = Client.GetGames();
+    }
+}
+```
+
+- A common convention is **PascalCase** for injected objects, hence **`Client`** with a capital C.
+
+`EditGame.razor` does the same, just below `NavigationManager`, and uses it in `HandleSubmit`:
+
+```razor
+@inject NavigationManager NavigationManager
+@inject GamesClient GamesClient
+
+...
+
+    private void HandleSubmit()
+    {
+        GamesClient.AddGame(game);
+        NavigationManager.NavigateTo("/");
+    }
+```
+
+Injecting isn't enough: the service also has to be **registered**, so the service container (`IServiceProvider`) knows about it. `NavigationManager` is already registered by `AddRazorComponents()`; `GamesClient` is registered in `Program.cs`:
+
+```csharp
+builder.Services.AddSingleton<GamesClient>();
+```
+
+- The games are kept **in memory** and should be shared **across the whole app**, so **singleton** is the right lifetime here: **one instance** for the entire life of the application. The lifetime to use always depends on what kind of object is being registered.
+
+Debugging again: in `EditGame`, `GamesClient` has three games and then four, even though the component never created it; it was **registered at startup** and the container provided it. Back in `Home`, `Client` also has **four** games, because it's the **exact same instance**. The new game now shows up in the table. Since it's a singleton, it lives as long as the application does.
+
 ## How it works
 
 ### Blazor with server-side rendering
