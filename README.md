@@ -1219,6 +1219,27 @@ The form in `EditGame.razor` needs two changes for the validation to run when th
 
 Clicking **Save** with empty values now highlights the invalid fields in **red**. Entering a valid name and saving again removes the red from that field.
 
+#### Showing what's wrong: `ValidationMessage`
+
+A **`ValidationMessage`** after each input shows a text describing what's wrong with that field. Its **`For`** parameter takes a **lambda expression** with the property it's for:
+
+```razor
+<InputText id="name" @bind-Value="game.Name" class="form-control" />
+<ValidationMessage For="() => game.Name" />
+
+...
+</InputSelect>
+<ValidationMessage For="() => game.GenreId" />
+
+...
+<InputNumber id="price" @bind-Value="game.Price" class="form-control" />
+<ValidationMessage For="() => game.Price" />
+```
+
+When `dotnet watch` reports a change it can't hot reload, it asks whether to restart the app; **Always** restarts it automatically from then on.
+
+Saving with empty values now shows the error messages, and none of their text had to be written: it's **inferred from the validation rules** ("The Name field is required.", "The field Price must be between 1 and 100.").
+
 ## How it works
 
 ### Blazor with server-side rendering
