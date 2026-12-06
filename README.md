@@ -222,6 +222,15 @@ The template to use is **Blazor Web App**, the latest and newer way to create Bl
 
 The idea is to start with the **minimal possible Blazor app**, without files and configuration that aren't understood yet, and add things **little by little, like Lego pieces**.
 
+#### File Explorer vs Solution Explorer
+
+Selecting any C# file makes the C# Dev Kit enable the **Solution Explorer**, at the bottom of the Explorer view. There are two views of the files:
+
+- **File Explorer** (top): a **physical** view of every file in the folder, including the **`bin`** and **`obj`** directories produced by the .NET compilation.
+- **Solution Explorer** (bottom): a **virtual** view of how the **.NET tooling** sees the application. It shows things like each project's **dependencies**, and right-clicking the project offers **contextual options** to create files or add references between projects.
+
+Some tasks can only be done in one of them, so the course uses the right one for each task.
+
 ## How it works
 
 ### Blazor with server-side rendering
