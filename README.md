@@ -1262,6 +1262,43 @@ This form only has four inputs, but a form with 20 or 30 benefits from a **centr
 
 Saving now shows the summary at the top besides the message under each field. With valid values ("Super Mario Bros. 3", Kids and Family, $9.99), the game is added: the form is only submitted once **all the data is valid**.
 
+### Editing games
+
+#### Getting one game: `GetGame`
+
+To open the form with the data of an existing game, `GamesClient` gets a method that returns the **`GameDetails`** for a game id:
+
+```csharp
+public GameDetails GetGame(int id)
+{
+    GameSummary? game = games.Find(game => game.Id == id);
+    ArgumentNullException.ThrowIfNull(game);
+
+    var genre = genres.Single(genre => string.Equals(
+        genre.Name,
+        game.Genre,
+        StringComparison.OrdinalIgnoreCase));
+
+    return new GameDetails
+    {
+        Id = game.Id,
+        Name = game.Name,
+        GenreId = genre.Id.ToString(),
+        Price = game.Price,
+        ReleaseDate = game.ReleaseDate
+    };
+}
+```
+
+- **`Find`** on the list returns the game whose `Id` matches.
+- The found game is a **`GameSummary`**, which has the genre **name**, not the genre id that `GameDetails` needs. So the genre is searched **by name**:
+  - **`string.Equals`** with **`StringComparison.OrdinalIgnoreCase`** compares the names **regardless of casing**.
+  - `genres` is a plain **array**, so it uses **`Single`** instead of `Find`. There must be exactly one genre with that name; if there isn't, it throws an exception (which should never happen). `First` or `FirstOrDefault` would work too.
+- **`Find`** returns a **nullable** `GameSummary?` (the light bulb's **Use explicit type** shows it instead of `var`), so the compiler warns about a possible null reference. **`ArgumentNullException.ThrowIfNull(game)`** throws if it's `null`, and the warning goes away.
+- **`GenreId`** is a string, hence **`ToString()`**.
+
+Searching by string isn't great, but this logic goes away once the client talks to the backend. For now it's enough to work on the Razor components.
+
 ## How it works
 
 ### Blazor with server-side rendering
