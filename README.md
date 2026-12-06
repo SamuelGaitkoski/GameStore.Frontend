@@ -1888,6 +1888,29 @@ private async Task ConfirmAsync()
 }
 ```
 
+#### Genres from the backend
+
+`GenresClient` gets the genres from the **`genres`** endpoint (as in `genres.http`), and the hardcoded array goes away:
+
+```csharp
+public class GenresClient(HttpClient httpClient)
+{
+    public async Task<Genre[]> GetGenresAsync()
+        => await httpClient.GetFromJsonAsync<Genre[]>("genres") ?? [];
+}
+```
+
+`EditGame.razor` awaits it:
+
+```csharp
+protected override async Task OnInitializedAsync()
+{
+    genres = await GenresClient.GetGenresAsync();
+}
+```
+
+After restarting the app, creating "Mario Kart 8 Deluxe" (Racing, $49.99, 2014-05-29) uses genres **from the backend**, and the game is **saved in the backend**: sending the GET request in `games.http` shows it with its new id. **Deleting** a game works too.
+
 ## How it works
 
 ### Blazor with server-side rendering
