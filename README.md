@@ -1045,6 +1045,30 @@ If saving shows an **unexpected error** right after adding `@inject`, it's becau
 
 After restarting `dotnet watch`, saving "Super Mario Bros. 3" works and the app goes back to the home page, but the table **still shows only the first three games**. The new game is missing. The cause is related to **dependency injection**, a feature of Blazor and ASP.NET Core the app isn't taking full advantage of yet.
 
+#### What dependency injection is
+
+Take two classes: **`MyService`** uses the **`LogThis`** method of **`MyLogger`** to log messages to a file whenever it does something important. Since `MyService` uses functionality from `MyLogger`, **`MyLogger` is a dependency of `MyService`**.
+
+If `MyService` **creates** the `MyLogger` instance in its constructor, problems show up as soon as `MyLogger` changes, for example when its constructor starts requiring a new **`MyFileWriter`** object (which defines the output file):
+
+- `MyService` is **tightly coupled** to `MyLogger`: whenever `MyLogger` changes, `MyService` has to change too.
+- `MyService` has to know how to **construct and configure** `MyLogger` and its own dependencies, like the `MyFileWriter` and its output file.
+- `MyService` is **hard to test**: unit tests can't mock or stub `MyLogger`, and an `output.log` file is always created, which slows tests down (assuming they can write files at all).
+
+With **dependency injection**, `MyService` doesn't construct `MyLogger`. It receives it as a **constructor parameter**: `MyLogger` is **injected** into the constructor, and `MyService` just uses it.
+
+So who constructs it? ASP.NET Core provides **`IServiceProvider`**, the **service container**:
+
+1. During **startup** (typically in `Program.cs`), the app **registers** `MyLogger` and its other dependencies with `IServiceProvider`.
+2. When an HTTP request arrives and the app needs a `MyService`, the container sees its dependencies, then **resolves**, **constructs** and **injects** them into a new `MyService` instance through its constructor.
+
+The benefits:
+
+- `MyService` isn't affected by **changes** to its dependencies: however often `MyLogger`'s constructor changes, `MyService` stays the same.
+- `MyService` doesn't need to know how to **construct or configure** `MyLogger`.
+- With **Minimal APIs**, dependencies can also be injected as **parameters** of the endpoints.
+- It opens the door to **dependency inversion**.
+
 ## How it works
 
 ### Blazor with server-side rendering
