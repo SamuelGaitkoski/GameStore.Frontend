@@ -1299,6 +1299,27 @@ public GameDetails GetGame(int id)
 
 Searching by string isn't great, but this logic goes away once the client talks to the backend. For now it's enough to work on the Razor components.
 
+#### A route with a parameter
+
+The `EditGame` component must know **which game** to display when coming from `Home`. A routable component can have **more than one route**, so `EditGame.razor` gets a second one with the game id:
+
+```razor
+@page "/editgame"
+@page "/editgame/{id:int}"
+```
+
+- **`:int`** is a **route constraint**: the id must be an **integer** (all ids in this app are), so the browser can't send anything else.
+
+The id is captured in a property at the top of the `@code` section:
+
+```csharp
+[Parameter]
+public int? Id { get; set; }
+```
+
+- It's **nullable**: it's `null` when the component is created for a new game, and populated from the route otherwise.
+- **`[Parameter]`** makes it a **component parameter**, so Blazor **populates it** with the id from the route when the component is created.
+
 ## How it works
 
 ### Blazor with server-side rendering
