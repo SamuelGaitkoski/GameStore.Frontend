@@ -1958,6 +1958,29 @@ From then on, whenever JSON is **deserialized** into a `GameDetails` and `GenreI
 
 With this, the frontend is **fully integrated** with the backend, and the app is technically complete.
 
+### Responsiveness
+
+#### A slow backend and stream rendering
+
+What happens when the **backend is slow**? To simulate it, the **GET all games** endpoint in the API gets a temporary **3-second delay** before returning the data:
+
+```csharp
+await Task.Delay(3000);
+```
+
+Loading the home page in a **new** window now shows **nothing** for three seconds: no data can be seen until the server is ready to return it. That's three seconds locally; once deployed to the cloud, depending on the server's load, the experience could be much worse. The page should show something while the server finishes the work.
+
+That takes **one line** in `Home.razor`, at the top:
+
+```razor
+@attribute [StreamRendering]
+```
+
+- **Stream rendering** sends some **HTML right away** to the browser, and **streams** the rest from the server as the data becomes available.
+- `Home` already has a **loading** message for when `games` is `null`, but until now it wasn't used this way. With stream rendering, the **Loading...** message shows **immediately**, and the table replaces it once the data arrives.
+
+Everything is fast locally, but deployed environments are slower, so the UI has to stay **responsive** whatever the network conditions. Use stream rendering on pages where the data may take some time to load.
+
 ## How it works
 
 ### Blazor with server-side rendering
