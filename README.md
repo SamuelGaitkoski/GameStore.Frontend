@@ -828,6 +828,23 @@ The starting point is a simple form from the **Bootstrap docs** (**Forms** overv
 
 The page is reached by going to **`/editgame`** in the browser.
 
+#### Laying out the form with rows and columns
+
+The inputs are too **wide**, going all the way to the right. Bootstrap's **rows** and **columns** fix it:
+
+```razor
+<div class="row">
+    <div class="col-md-4">
+        <EditForm Model="@game" FormName="editGame">
+            ...
+        </EditForm>
+    </div>
+</div>
+```
+
+- **`row`** is the standard way to lay out rows in Bootstrap.
+- Bootstrap has up to **12 columns**, so **`col-md-4`** (a medium column of size 4) uses less than half of the page width. `col-md-6` would use half, and no number would go all the way to the end.
+
 ## How it works
 
 ### Blazor with server-side rendering
