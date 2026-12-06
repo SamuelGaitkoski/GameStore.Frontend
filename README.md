@@ -663,6 +663,36 @@ Since it's part of the **main layout**, the navbar shows on **every page**, with
 
 To leave some space between the navbar and the table, the table gets the Bootstrap class **`mt-3`** (**margin top**, 3 units from the element above). A bigger or smaller number gives more or less space.
 
+### Moving the data into a client class (`GamesClient`)
+
+To **separate** the code that renders `Home` from the **data**, and to keep the file from getting too big, the games move into a new C# class that works as a **client** for the `Home` component.
+
+In the **Solution Explorer**: **New Folder** → `Clients`, then **New File** → **Class** → `GamesClient`, with its namespace fixed to **`GameStore.Frontend.Clients`** (light bulb). The games array moves from `Home.razor` into it:
+
+```csharp
+using GameStore.Frontend.Models;
+
+namespace GameStore.Frontend.Clients;
+
+public class GamesClient
+{
+    private readonly List<GameSummary> games =
+    [
+        new () { Id = 1, Name = "Street Fighter II", Genre = "Fighting", Price = 19.99M, ReleaseDate = new DateOnly(1992, 7, 15) },
+        // ...
+    ];
+
+    public GameSummary[] GetGames() => [.. games];
+}
+```
+
+- **`Ctrl+.`** (`Cmd+.` on macOS) opens the **code actions** without clicking the light bulb, for example to add the missing **`using GameStore.Frontend.Models;`**.
+- It's a **`List<GameSummary>`** instead of an array, because this class will **change** the collection dynamically (adding and removing games), which is more complicated with an array.
+- The list is **private**: callers don't get **direct access** to it. Instead, a public method, **`GetGames()`**, provides **curated access**, returning a **`GameSummary[]`** (an array works fine for `Home`).
+- The code actions suggest two improvements:
+  - A **collection expression** (`[.. games]`) to turn the list into an array.
+  - **`readonly`** on the field, since the list is never **reassigned**: games are added to and removed from it, but the list itself is never destroyed and rebuilt. `readonly` prevents replacing the `games` object, not changing its contents.
+
 ## How it works
 
 ### Blazor with server-side rendering
