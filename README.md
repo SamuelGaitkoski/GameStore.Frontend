@@ -627,6 +627,42 @@ The price column (header and cells) gets **`class="text-end"`**, to **align pric
   </div>
   ```
 
+### Creating a Razor component: the navbar
+
+Every page should show a **header** on top. In Bootstrap, that's a **navbar** (see the **Navbar** docs). The course uses the simple **"As a heading"** variant: just the site title, **Game Store**, clearly separated from the data, without menu items.
+
+#### The `NavMenu` component
+
+In the **Solution Explorer**, right-click **`Layout`** (the navbar is part of the layout of the whole site), **New File** → **Razor Component** → `NavMenu`:
+
+```razor
+<nav class="navbar bg-body-tertiary" data-bs-theme="dark">
+  <div class="container">
+    <span class="navbar-brand mb-0 h1">Game Store</span>
+  </div>
+</nav>
+```
+
+- The markup is copied from the Bootstrap docs, with three changes: **`data-bs-theme="dark"`** for a **dark theme**, **`container`** instead of `container-fluid` (which doesn't render well in this site), and the title **Game Store**.
+- Unlike `Home.razor`, it has **no `@page` directive**, so it's a **non-routable component**: it can't be navigated to, but it can be **reused** and **nested** in other components.
+
+#### Using it in the layout
+
+To reuse a component, declare it like an HTML element. In **`MainLayout.razor`**:
+
+```razor
+@inherits LayoutComponentBase
+
+<NavMenu/>
+<div class="container">
+@Body
+</div>
+```
+
+Since it's part of the **main layout**, the navbar shows on **every page**, with nothing else to do.
+
+To leave some space between the navbar and the table, the table gets the Bootstrap class **`mt-3`** (**margin top**, 3 units from the element above). A bigger or smaller number gives more or less space.
+
 ## How it works
 
 ### Blazor with server-side rendering
