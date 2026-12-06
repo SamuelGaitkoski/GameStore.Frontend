@@ -522,6 +522,36 @@ public class GameSummary
 - **`decimal`** for the price, since it holds **dollar values**.
 - **`DateOnly`** for the release date: only the **date** matters, not the time.
 
+#### C# code in a component: `@code`
+
+Razor components can have a section of **C# code** in the **same file** as the HTML, with an **`@code`** block. Everything inside its braces is standard C#: variables, functions, any C# code needed.
+
+It's used to declare an **in-memory list of games** to render. This is just an **initial version**: later, the games are pulled from the **backend** instead.
+
+```razor
+@page "/"
+@using Models
+
+...
+
+@code {
+    private GameSummary[] games =
+    [
+        new () {
+            Id = 1,
+            Name = "Street Fighter II",
+            Genre = "Fighting",
+            Price = 19.99M,
+            ReleaseDate = new DateOnly(1992, 7, 15)
+        },
+        // two more games...
+    ];
+}
+```
+
+- **`@using Models`** imports the namespace of `GameSummary`. Only `Models` is needed, not the full `GameStore.Frontend.Models`: **`_Imports.razor`** already imports **`GameStore.Frontend`** (and `GameStore.Frontend.Components`), so the root namespace is already understood in every component.
+- The **`M`** suffix (`19.99M`) tells the compiler the number is a **`decimal`**, not a `double`.
+
 ## How it works
 
 ### Blazor with server-side rendering
