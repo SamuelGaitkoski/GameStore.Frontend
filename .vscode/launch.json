@@ -1,0 +1,19 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "C#: GameStore.Frontend [http]",
+            "type": "dotnet",
+            "request": "launch",
+            "projectPath": "${workspaceFolder}/GameStore.Frontend/GameStore.Frontend.csproj",
+            "launchConfigurationId": "TargetFramework=;http"
+        },
+        {
+            "name": "C#: GameStore.Frontend [https]",
+            "type": "dotnet",
+            "request": "launch",
+            "projectPath": "${workspaceFolder}/GameStore.Frontend/GameStore.Frontend.csproj",
+            "launchConfigurationId": "TargetFramework=;https"
+        }
+    ]
+}
