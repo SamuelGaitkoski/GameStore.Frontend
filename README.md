@@ -786,6 +786,48 @@ In `EditGame.razor`, the `@code` section creates the instance of `GameDetails` t
 - **`Name`** is `required`, so just `new()` isn't enough: the compiler says the property must contain a non-null value. It starts as **`string.Empty`**.
 - **`ReleaseDate`** starts with **today's date**, instead of a random date.
 
+#### The form: `EditForm` and the input components
+
+The starting point is a simple form from the **Bootstrap docs** (**Forms** overview), a standard HTML `<form>` with a `div` per input. In Blazor, there's a much better option than `<form>`: the **`EditForm`** component.
+
+- It's **bound** to the `game` object, so **whatever the user enters is stored directly** in `game`.
+- It can perform **validation** on the user's input before the data is sent back to the server.
+
+```razor
+<EditForm Model="@game" FormName="editGame">
+    <div class="mb-3">
+        <label for="name" class="form-label">Name:</label>
+        <InputText id="name" @bind-Value="game.Name" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label for="genre" class="form-label">Genre:</label>
+        <InputSelect id="genre" @bind-Value="game.GenreId" class="form-select">
+        </InputSelect>
+    </div>
+    <div class="mb-3">
+        <label for="price" class="form-label">Price:</label>
+        <InputNumber id="price" @bind-Value="game.Price" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label for="releaseDate" class="form-label">Release Date:</label>
+        <InputDate id="releaseDate" @bind-Value="game.ReleaseDate" class="form-control" />
+    </div>
+</EditForm>
+```
+
+- **`Model="@game"`**: the model object bound to the form (Razor syntax pointing to `game`).
+- **`FormName="editGame"`**: every Blazor form needs a **name**, because a page can have **multiple forms**, and Blazor must know which one is being posted back to the server.
+- Each input sits in a `div` with **`mb-3`** (**margin bottom**), so it isn't tied to the next control.
+- The **`label`**'s **`for`** must match the input's **`id`**.
+- **`@bind-Value`** tells each input which **property** of `game` it's bound to.
+- Blazor's **input components**, one per type of data:
+  - **`InputText`**: standard text (the name).
+  - **`InputSelect`**: a dropdown (the genre id), with the **`form-select`** class. Its options are filled in later.
+  - **`InputNumber`**: a number (the price). The browser even adds controls to move the number up and down.
+  - **`InputDate`**: a date (the release date), with a **calendar** to pick from.
+
+The page is reached by going to **`/editgame`** in the browser.
+
 ## How it works
 
 ### Blazor with server-side rendering
