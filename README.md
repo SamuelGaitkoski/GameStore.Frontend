@@ -440,6 +440,23 @@ dotnet watch
 
 It's not perfect: bigger changes can't be hot reloaded and need a full **restart**. The course uses it where the changes aren't too complicated.
 
+#### How the components map to the page in the browser
+
+Pressing **F12** opens the browser's **developer tools** (Chrome and Edge), an essential tool for frontend developers. The **Elements** tab shows the page's HTML, and it's almost the same structure as **`App.razor`**: the `html`, the `head` with its `meta` elements and CSS imports, and the `body`. Two places are different:
+
+- Where **`<HeadOutlet />`** was, there's the **`<title>`** from `Home.razor`'s `<PageTitle>` (shown in the browser tab).
+- Where **`<Routes />`** was, there's the **content of `Home.razor`**: the `h1` and the welcome text.
+
+What Blazor did for the request to `/`:
+
+1. Start from the root component, **`App.razor`**.
+2. Go into **`Routes`**, which says to use **`MainLayout`** as the layout.
+3. Find the component that maps to the requested location. For `/`, that's **`Home.razor`** (`@page "/"`).
+4. Put its **`PageTitle`** into the **`HeadOutlet`**, in the `<head>`.
+5. Use everything else as the **`@Body`** of `MainLayout`, rendered through `RouteView` exactly where **`<Routes />`** is in `App.razor`.
+
+This is a **key mechanism** of Blazor: when browsing to other locations, the whole page doesn't reload. Since it's a single page, only the elements that need to change are updated.
+
 ## How it works
 
 ### Blazor with server-side rendering
