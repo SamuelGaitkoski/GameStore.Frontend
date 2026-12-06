@@ -467,6 +467,35 @@ By default, every **debug session** (F5) and every **`dotnet watch`** opens a **
 
 After that, the server starts without opening any browser window.
 
+### The game catalog page
+
+#### The games table
+
+The implementation starts with the page that shows all the games in the catalog: the **home page**, `Components/Pages/Home.razor`. Its title becomes **Game Catalog**, and the `h1` and welcome text are replaced by a standard HTML **table**:
+
+```razor
+@page "/"
+
+<PageTitle>Game Catalog</PageTitle>
+
+<table>
+    <thead>
+        <th>Id</th>
+        <th>Name</th>
+        <th>Genre</th>
+        <th>Price</th>
+        <th>Release Date</th>
+        <th></th>
+    </thead>
+    <tbody>
+    </tbody>
+</table>
+```
+
+- One header per **column** to show: id, name, genre, price and release date.
+- The last, empty header is for the **actions** the user can take on each row.
+- The **`tbody`** is where the rows go, once there's data. Running the app (`dotnet watch`) shows only the headers for now.
+
 ## How it works
 
 ### Blazor with server-side rendering
