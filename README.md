@@ -733,6 +733,22 @@ else
 - The table is only rendered when `games` has an instance, so the **warning goes away**.
 - Locally, the "Loading..." can't be seen yet, because the data is created **right away**. It becomes much more interesting once the data comes from the **backend**.
 
+### Creating new games
+
+#### The `EditGame` page
+
+A new Razor component, used both for **creating** new games and, later, for **editing** existing ones. In the **Solution Explorer**, right-click **`Pages`** → **New File** → **Razor Component** → `EditGame`:
+
+```razor
+@page "/editgame"
+
+<PageTitle>New Game</PageTitle>
+<h3>New Game</h3>
+```
+
+- It must be a **routable** component, so users can reach it: the **`@page "/editgame"`** directive tells Blazor the route that renders it.
+- **`<PageTitle>`** and the **`h3`** say **New Game** for now. Later they change **dynamically** to show either "New Game" or "Edit" depending on what the user wants to do.
+
 ## How it works
 
 ### Blazor with server-side rendering
