@@ -987,6 +987,21 @@ In `EditGame.razor`, a method calls `AddGame` on a `GamesClient` instance, with 
 
 Debugging it (a breakpoint in `HandleSubmit`, then F5) confirms the flow: after saving "Super Mario Bros. 3" (Kids and Family, $9.99, 1995-02-13), `game` has every value from the form, `AddGame` finds the genre, and the list has a **fourth** game. Nothing else happens in the browser yet, since there's no logic to go back to the home page after saving.
 
+#### A "New Game" button on the home page
+
+`Home.razor` gets a button-styled link to the `EditGame` page:
+
+```razor
+<div class="mt-2">
+    <a class="btn btn-primary" role="button" href="/editgame">New Game</a>
+</div>
+```
+
+- **`mt-2`**: some margin from the top of the page.
+- A standard HTML **anchor**, styled as a button with **`btn btn-primary`**, with the **`button` role**, and **`href="/editgame"`** pointing to the new page.
+
+With the browser's **developer tools** (F12, **Elements** tab) open, going from Home to New Game and back shows that **only the title and the content of the container change** (they flash): the page isn't **reloaded**. That's a built-in Blazor feature: Blazor **intercepts** the request for a new page, sends a **`fetch`** request to the server to get the HTML of the updated page, and **merges** it into the current page (**enhanced navigation**).
+
 ## How it works
 
 ### Blazor with server-side rendering
