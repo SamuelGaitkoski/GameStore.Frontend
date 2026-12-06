@@ -1819,6 +1819,32 @@ protected override async Task OnInitializedAsync()
 
 With the backend API running (it has to be, or there's nothing to talk to), `dotnet watch` and a refresh show the games **coming from the backend**, not from the in-memory list. Only minimal changes to the Razor components were needed, because the data logic is **encapsulated** in `GamesClient`.
 
+#### The rest of `GamesClient`
+
+The other methods become asynchronous too, and talk to the backend instead of the in-memory list:
+
+```csharp
+public async Task AddGameAsync(GameDetails game)
+    => await httpClient.PostAsJsonAsync("games", game);
+
+public async Task<GameDetails> GetGameAsync(int id)
+    => await httpClient.GetFromJsonAsync<GameDetails>($"games/{id}")
+        ?? throw new Exception("Could not find game!");
+
+public async Task UpdateGameAsync(GameDetails updatedGame)
+    => await httpClient.PutAsJsonAsync($"games/{updatedGame.Id}", updatedGame);
+
+public async Task DeleteGameAsync(int id)
+    => await httpClient.DeleteAsync($"games/{id}");
+```
+
+- **`PostAsJsonAsync`** sends a POST to `games` with the game as the **payload**: it **serializes** the `GameDetails` from the form into JSON and sends it over the wire.
+- **`GetGameAsync`** uses **string interpolation** for the route of one game (`games/{id}`). If it returns `null`, that's a really bad scenario (the user just clicked that game), so it **throws** an exception.
+- **`PutAsJsonAsync`** sends the updated game to `games/{id}`, and **`DeleteAsync`** sends a DELETE to the same route.
+- None of the routes include the **host and port**: the `HttpClient` was registered with the backend URL (from `appsettings.json`) as its **base address**, so the client only appends the path.
+
+Everything no longer needed is removed: the **in-memory list**, the `genres` array, and the helper methods.
+
 ## How it works
 
 ### Blazor with server-side rendering
