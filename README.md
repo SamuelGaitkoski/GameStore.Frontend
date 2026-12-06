@@ -144,6 +144,17 @@ Root component (App)
     └── Items list
 ```
 
+#### Blazor behaves like a single-page application (SPA)
+
+Say the user clicks a link to the page that **edits an item**:
+
+- In a **standard website**, that request navigates away and **loads an entire new page**.
+- In **Blazor**, by default, there's **no navigation to a new page**. Instead, a JavaScript **`fetch`** request is sent to the server. This is done by **`blazor.web.js`**, the key Blazor framework script, which **intercepts** standard HTTP requests in the browser and turns them into `fetch` calls that ask for the HTML of the requested page.
+- On the server, Blazor finds the **component that maps to the requested route** and uses it to prepare the updated HTML.
+- When `blazor.web.js` receives that HTML, it **patches the DOM** (Document Object Model) of the already loaded page, so **only the pieces of HTML that changed** are rendered.
+
+Since everything happens in a **single page**, with **no page reloads**, a Blazor app works like a **single-page application** that preserves more of the page state, so pages load **faster and more efficiently** than in traditional websites. This feature is called **enhanced navigation**.
+
 ## How it works
 
 ### Blazor with server-side rendering
