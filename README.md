@@ -552,6 +552,34 @@ It's used to declare an **in-memory list of games** to render. This is just an *
 - **`@using Models`** imports the namespace of `GameSummary`. Only `Models` is needed, not the full `GameStore.Frontend.Models`: **`_Imports.razor`** already imports **`GameStore.Frontend`** (and `GameStore.Frontend.Components`), so the root namespace is already understood in every component.
 - The **`M`** suffix (`19.99M`) tells the compiler the number is a **`decimal`**, not a `double`.
 
+#### Rendering the rows with Razor syntax
+
+With **Razor syntax**, HTML and C# are combined **on the fly**. Inside the `tbody`, which is plain HTML, the **`@`** symbol switches into **C#**:
+
+```razor
+<tbody>
+    @foreach (var game in games)
+    {
+        <tr>
+            <td>@game.Id</td>
+            <td>@game.Name</td>
+            <td>@game.Genre</td>
+            <td>@game.Price</td>
+            <td>@game.ReleaseDate</td>
+            <td></td>
+        </tr>
+    }
+</tbody>
+```
+
+- **`@foreach`** is a C# **control structure**, used right from the HTML. It can reference anything declared in the `@code` section, like `games`.
+- Inside the loop, it's back to **HTML** (`<tr>`, `<td>`), and **`@game.Id`** is an **implicit Razor expression**: it goes back into C# to output a value.
+- The last `<td>` stays empty, for the row **actions** added later.
+
+So the code switches **HTML → C# → HTML → C#** as needed, which makes rendering data very **dynamic**.
+
+When a change is too big for **`dotnet watch`** to apply on the fly, it asks whether to **restart** the app (**Yes / No / Always / Never**). Choosing **Always** makes it restart automatically from then on.
+
 ## How it works
 
 ### Blazor with server-side rendering
