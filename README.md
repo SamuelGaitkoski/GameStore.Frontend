@@ -1203,6 +1203,22 @@ public class GameDetails
 - **`[StringLength(50)]`**: the name can't be longer than **50 characters**.
 - **`[Range(1, 100)]`**: no game costs more than **$100**, and there are no free games or negative prices.
 
+#### `OnValidSubmit` and `DataAnnotationsValidator`
+
+The form in `EditGame.razor` needs two changes for the validation to run when the user submits:
+
+```razor
+<EditForm Model="@game" FormName="editGame" OnValidSubmit="HandleSubmit">
+    <DataAnnotationsValidator />
+    ...
+</EditForm>
+```
+
+- **`OnSubmit`** becomes **`OnValidSubmit`**: `HandleSubmit` is only invoked if **all the data in the form is valid**.
+- **`<DataAnnotationsValidator />`** has to be added too. The validation only works with **both** of them.
+
+Clicking **Save** with empty values now highlights the invalid fields in **red**. Entering a valid name and saving again removes the red from that field.
+
 ## How it works
 
 ### Blazor with server-side rendering
