@@ -1251,6 +1251,17 @@ public string? GenreId { get; set; }
 
 If the new message doesn't show up, `dotnet watch` didn't catch the change: stopping and restarting it fixes it.
 
+#### All the errors in one place: `ValidationSummary`
+
+This form only has four inputs, but a form with 20 or 30 benefits from a **central place** listing everything that's wrong. **`<ValidationSummary />`**, just under the validator, adds it at the top of the form:
+
+```razor
+<DataAnnotationsValidator />
+<ValidationSummary />
+```
+
+Saving now shows the summary at the top besides the message under each field. With valid values ("Super Mario Bros. 3", Kids and Family, $9.99), the game is added: the form is only submitted once **all the data is valid**.
+
 ## How it works
 
 ### Blazor with server-side rendering
