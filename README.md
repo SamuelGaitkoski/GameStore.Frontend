@@ -121,6 +121,29 @@ The course builds this frontend **from scratch** with **Blazor** and **C#**, cov
 - The essentials of web development: **HTML** and **CSS**.
 - Software: the **.NET SDK** (everything needed to build and run .NET apps) and **Visual Studio Code**.
 
+### What is Blazor?
+
+**Blazor** is a modern web framework for building **interactive web UIs** using **HTML, CSS and C#**. Web apps are built with **reusable components** that can run both on the **client** and on the **server**.
+
+#### Building the UI with components
+
+What happens when the browser requests a page from a Blazor app:
+
+1. The user enters or clicks the site URL, and the browser sends a **request** to the server where the Blazor app runs.
+2. Blazor loads the **root component**, which defines the **top-level HTML layout** of the page and imports the **Blazor JavaScript runtime** and a few CSS files.
+3. The root component finds and loads all the **components** for the requested page, for example a **header**, a **navigation bar** and a **main** component.
+4. Each component is developed **individually**, with a combination of HTML, CSS and C#. Components can be **reused** and **nested** inside other components: the main component could itself be a **search box** component plus an **items list** component.
+5. Blazor translates the structure of all these components into **standard HTML** and sends it back to the browser, which renders the page.
+
+```
+Root component (App)
+├── Header
+├── Navigation bar
+└── Main
+    ├── Search box
+    └── Items list
+```
+
 ## How it works
 
 ### Blazor with server-side rendering
