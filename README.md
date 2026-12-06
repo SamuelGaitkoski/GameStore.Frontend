@@ -693,6 +693,46 @@ public class GamesClient
   - A **collection expression** (`[.. games]`) to turn the list into an array.
   - **`readonly`** on the field, since the list is never **reassigned**: games are added to and removed from it, but the list itself is never destroyed and rebuilt. `readonly` prevents replacing the `games` object, not changing its contents.
 
+#### Using `GamesClient` in `Home`: the `OnInitialized` lifecycle method
+
+`Home.razor` declares an instance of the client in its `@code` section, as a **standard variable** for now (there are other ways to do this, covered later), and imports its namespace with **`@using Clients`**:
+
+```razor
+@code {
+    private GamesClient client = new();
+    private GameSummary[]? games;
+
+    protected override void OnInitialized()
+    {
+        games = client.GetGames();
+    }
+}
+```
+
+- The array no longer lives in `Home`, so **`games`** is just declared. It's **nullable** (`GameSummary[]?`), since it's expected to be **`null`** when the component is first created.
+- It's populated in a **lifecycle method**. Every Blazor component goes through a series of **lifecycle events** (see **ASP.NET Core Razor component lifecycle** in the Blazor docs): the component is **created**, **`SetParametersAsync`** sets its **parameters** (if any), then **`OnInitialized`** / **`OnInitializedAsync`** run, and later the **render** events.
+- **`OnInitialized`** is overridden (not the async version yet, since asynchronous programming comes later). It's guaranteed to run **after the component has received its parameters**, so it's the right time to populate the games.
+
+#### Handling `null`: the loading state
+
+Since `games` is nullable, the compiler **warns** about the `@foreach (var game in games)`: if `games` were `null`, it would fail. A **conditional** with Razor syntax prevents that, and shows a **loading** status to the user meanwhile:
+
+```razor
+@if (games is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <table class="table table-striped table-bordered table-hover mt-3">
+        ...
+    </table>
+}
+```
+
+- The table is only rendered when `games` has an instance, so the **warning goes away**.
+- Locally, the "Loading..." can't be seen yet, because the data is created **right away**. It becomes much more interesting once the data comes from the **backend**.
+
 ## How it works
 
 ### Blazor with server-side rendering
