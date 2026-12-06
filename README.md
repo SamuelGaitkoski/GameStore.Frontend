@@ -401,6 +401,35 @@ Building turns the **C# source code** into **binaries** the machine can execute:
    It's faster when little changed since the last build.
 3. **Build task:** **Terminal > Run Build Task**, or `Ctrl+Shift+B` (`Cmd+Shift+B` on macOS). VS Code already knows the right build task for a .NET project (`dotnet build`). This is one of the fastest ways.
 
+### Running and debugging
+
+#### Debugging with F5
+
+Press **F5**, choose **C#** as the debugger, and pick the **launch profile** (`http` or `https` from `launchSettings.json`) or the default configuration, which maps to `http`. VS Code **builds** the project, starts the **debugger** and opens the site in the browser, which shows the "Hello, world!" from `Home.razor`.
+
+It's a **debug session**, so the execution can be stopped to inspect variables live:
+
+- Click left of a line number to set a **breakpoint**, for example on `app.Run();` in `Program.cs`, and press F5 again: execution stops there.
+- **Hover** over a variable (like `app`) to see its objects live, such as `Configuration`, `Environment` and the endpoints.
+- The debug view shows the **locals** (like `builder`), **watches** for specific variables, and the **call stack**.
+- The **continue** (play) button resumes execution, and the **stop** button ends the session.
+
+#### Running without debugging
+
+Debugging is **slower** than just running, so for a plain run use the CLI, from the project directory:
+
+```bash
+dotnet run
+```
+
+It builds the project if needed, starts it, and prints the **host and port**, which can be clicked to open the page. `Ctrl+C` stops it.
+
+#### Removing the HTTPS redirection
+
+`dotnet run` shows a **warning**: the app failed to determine the HTTPS port for redirection. That's because the `http` profile doesn't use HTTPS, and the course keeps using plain HTTP. To get rid of the warning, the **`app.UseHttpsRedirection();`** line is removed from `Program.cs`, so the app no longer tries to redirect to HTTPS.
+
+In production, HTTPS (SSL) is normally handled by an **API gateway** that does **TLS termination**, and the app can keep running on HTTP behind it.
+
 ## How it works
 
 ### Blazor with server-side rendering
