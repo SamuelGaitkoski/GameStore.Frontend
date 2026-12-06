@@ -1039,6 +1039,12 @@ A **Cancel** button, next to **Save**, lets the user go back home without saving
 
 If saving shows an **unexpected error** right after adding `@inject`, it's because **`dotnet watch`** hot reload couldn't handle the newly **injected service**. Nothing is wrong with the code: stopping `dotnet watch` (`Ctrl+C`) and starting it again fixes it.
 
+### Dependency injection and service lifetimes
+
+#### The new game doesn't show up
+
+After restarting `dotnet watch`, saving "Super Mario Bros. 3" works and the app goes back to the home page, but the table **still shows only the first three games**. The new game is missing. The cause is related to **dependency injection**, a feature of Blazor and ASP.NET Core the app isn't taking full advantage of yet.
+
 ## How it works
 
 ### Blazor with server-side rendering
