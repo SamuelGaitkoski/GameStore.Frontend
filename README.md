@@ -1396,6 +1396,36 @@ The page title and the heading use it:
 
 Editing game 1 now says "Edit Street Fighter II", and **New Game** says "New Game" again.
 
+#### Refactoring `GamesClient` into helper methods
+
+Saving an edited game right now **adds a new row** instead of changing the existing one: `GamesClient` needs a method to **update** a game. It will reuse some existing code, so that code is first **extracted** into helper methods.
+
+The genre lookup in `AddGame` goes into a new method with the light bulb's **Extract method**, renamed with **F2** (which also renames every call in the file) and changed to receive just the **id**:
+
+```csharp
+private Genre GetGenreById(string? id)
+{
+    ArgumentException.ThrowIfNullOrWhiteSpace(id);
+    return genres.Single(genre => genre.Id == int.Parse(id));
+}
+```
+
+`AddGame` now calls **`GetGenreById(game.GenreId)`**.
+
+The two lines in `GetGame` that find the game summary go into another helper, the same way:
+
+```csharp
+private GameSummary GetGameSummaryById(int id)
+{
+    GameSummary? game = games.Find(game => game.Id == id);
+    ArgumentNullException.ThrowIfNull(game);
+    return game;
+}
+```
+
+- It returns a **non-nullable** `GameSummary`, thanks to the null check.
+- Private helper methods go **at the end** of the class: a good convention, since what matters most are the **public** methods at the top.
+
 ## How it works
 
 ### Blazor with server-side rendering
