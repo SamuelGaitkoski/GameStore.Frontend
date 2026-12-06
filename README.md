@@ -341,6 +341,12 @@ The pages are in `Components/Pages`. **`Home.razor`** is the main page:
 
 **`Error.razor`** (`@page "/Error"`) renders **unexpected errors**. It works with `Program.cs`: outside Development, the **exception handler middleware** redirects to `/Error`, which maps to this component.
 
+#### `_Imports.razor` and the styles
+
+- **`_Imports.razor`** defines the **common `@using` statements** for the entire app, so namespaces don't have to be imported over and over in each component. It **centralizes** them.
+- **`MainLayout.razor.css`**, next to `MainLayout.razor`, holds the **styles for that specific component** (CSS isolation). Any Razor component can have its own `.razor.css` file.
+- **`wwwroot/app.css`** defines the **global styles** that apply across all the components. More can be added there, or in each component's own CSS file.
+
 ## How it works
 
 ### Blazor with server-side rendering
