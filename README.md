@@ -10,15 +10,295 @@ This repository contains the **frontend** of the GameStore app: a simple **Blazo
 
 It's the client for the **GameStore.Api** REST API, built in the [ASP.NET Core with .NET 8](https://www.youtube.com/watch?v=AhAxLiGC7Pc&list=PLeD0-5Hw0ZJ8U7NmCqObexO-mnuts2vi1) course, in its own repository: [GameStore](https://github.com/SamuelGaitkoski/GameStore).
 
+## Getting the project
+
+The frontend isn't coded from scratch as part of the ASP.NET Core course: it's the source code of the **Blazor Full Course For Beginners** video (`blazor-full-course-source-code.zip`), which builds this exact app. It's used as is, and the only change is the **backend URL** (see below).
+
+## Project structure
+
+```
+GameStore.Frontend/                  (repository root)
+├── GameStore.sln                    Solution file
+├── .vscode/
+│   ├── settings.json                Default solution for the C# Dev Kit
+│   └── launch.json                  F5 debug configurations (http / https)
+└── GameStore.Frontend/              The Blazor project
+    ├── GameStore.Frontend.csproj    Project file (net8.0, Sdk.Web)
+    ├── Program.cs                   Host setup, services, HTTP pipeline
+    ├── appsettings.json             Configuration, including the API URL
+    ├── appsettings.Development.json
+    ├── Properties/
+    │   └── launchSettings.json      Launch profiles (http: localhost:5002)
+    ├── Clients/
+    │   ├── GamesClient.cs           Calls the /games endpoints
+    │   └── GenresClient.cs          Calls the /genres endpoint
+    ├── Models/
+    │   ├── GameSummary.cs           A game in the list (genre as a name)
+    │   ├── GameDetails.cs           One game to create/edit (genre id)
+    │   └── Genre.cs                 A genre (id + name)
+    ├── Converters/
+    │   └── StringConverter.cs       Reads a JSON number into a string
+    ├── Components/
+    │   ├── App.razor                Root HTML document
+    │   ├── Routes.razor             Router
+    │   ├── _Imports.razor           Shared @using directives
+    │   ├── Layout/
+    │   │   ├── MainLayout.razor     Page layout (nav bar + content)
+    │   │   ├── MainLayout.razor.css
+    │   │   └── NavMenu.razor        Top navigation bar
+    │   └── Pages/
+    │       ├── Home.razor           "/" : game catalog table
+    │       ├── EditGame.razor       "/editgame" and "/editgame/{id}": create/edit form
+    │       ├── DeleteGame.razor     Delete confirmation modal
+    │       └── Error.razor          "/Error" page
+    └── wwwroot/
+        └── app.css                  Global styles
+```
+
 ## Connecting to the backend
 
-The frontend talks to the API over HTTP. The URL of the backend is configured in `appsettings.json`, so the frontend knows where to send its requests. When running locally, the API listens on:
+The frontend talks to the **GameStore.Api** REST API over HTTP. Where the API lives is configured in `appsettings.json`, in the **`GameStoreApiUrl`** setting:
 
+```json
+{
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  },
+  "GameStoreApiUrl":"http://localhost:5277",
+  "AllowedHosts": "*"
+}
 ```
-http://localhost:5277
+
+This is the URL of the API's `http` launch profile (in the API's `launchSettings.json`). The downloaded code had `http://localhost:5274`, the port of the API in the video; here the API runs on **5277**, so that's the value used.
+
+`Program.cs` reads the setting through the **configuration system**, and fails at startup if it's missing:
+
+```csharp
+var gameStoreApiUrl = builder.Configuration["GameStoreApiUrl"] ??
+    throw new Exception("GameStoreApiUrl is not set");
 ```
+
+## Running the app
+
+1. Start the **API** first (in the `GameStore` repo), so it's listening on `http://localhost:5277`.
+2. Start the **frontend**: press **F5** in VS Code (with the `C#: GameStore.Frontend [http]` configuration), or run:
+
+   ```bash
+   cd GameStore.Frontend
+   dotnet run --launch-profile http
+   ```
+
+3. Open **`http://localhost:5002`** in the browser. (`launchBrowser` is `false`, so it doesn't open by itself.)
+
+Both apps run at the same time, on different ports: the API on **5277** and the frontend on **5002**.
+
+## How it works
+
+### Blazor with server-side rendering
+
+**Blazor** builds web UIs with **C#** and **Razor components** (`.razor` files: HTML markup plus C# code) instead of JavaScript. This app is a **Blazor Web App** that renders on the **server**: the server runs the components and sends HTML to the browser.
+
+`Program.cs` registers the Razor components and enables **interactive server** components:
+
+```csharp
+builder.Services.AddRazorComponents()
+                .AddInteractiveServerComponents();
+
+// ...
+
+app.MapRazorComponents<App>()
+   .AddInteractiveServerRenderMode();
+```
+
+- **Static server-side rendering (SSR):** by default, a page is rendered to HTML on the server and sent to the browser, with no live connection. `Home.razor` works this way.
+- **Interactive server rendering:** components marked with **`@rendermode InteractiveServer`** (`EditGame.razor`, `DeleteGame.razor`) keep a **real-time connection** (SignalR, over WebSockets) with the server, so events like button clicks run C# code on the server and the UI updates in place. `blazor.web.js`, loaded in `App.razor`, sets up that connection.
+
+Since the components run on the **server**, the calls to the API are **server-to-server**: the browser never calls the API directly, so the API doesn't need **CORS** configured.
+
+### Calling the API: typed HTTP clients
+
+All the communication with the API goes through two **typed HTTP clients** in `Clients/`. They're registered in `Program.cs` with `AddHttpClient`, each with the API URL as its **base address**:
+
+```csharp
+builder.Services.AddHttpClient<GamesClient>(
+    client => client.BaseAddress = new Uri(gameStoreApiUrl));
+
+builder.Services.AddHttpClient<GenresClient>(
+    client => client.BaseAddress = new Uri(gameStoreApiUrl));
+```
+
+- **`AddHttpClient<T>`** registers `T` in the **service container** (dependency injection) and gives it an `HttpClient` already configured with the base address. The `HttpClient` instances are managed by **`IHttpClientFactory`**, which reuses the underlying connections efficiently.
+- The clients receive the `HttpClient` through a **primary constructor**, and components get the clients with **`@inject`**.
+
+`GamesClient` has one method per API endpoint, all **asynchronous** (they return a `Task` and use the `Async` suffix):
+
+```csharp
+public class GamesClient(HttpClient httpClient)
+{
+    public async Task<GameSummary[]> GetGamesAsync()
+        => await httpClient.GetFromJsonAsync<GameSummary[]>("games") ?? [];
+
+    public async Task AddGameAsync(GameDetails game)
+        => await httpClient.PostAsJsonAsync("games", game);
+
+    public async Task<GameDetails> GetGameAsync(int id)
+        => await httpClient.GetFromJsonAsync<GameDetails>($"games/{id}")
+            ?? throw new Exception("Could not find game!");
+
+    public async Task UpdateGameAsync(GameDetails updatedGame)
+        => await httpClient.PutAsJsonAsync($"games/{updatedGame.Id}", updatedGame);
+
+    public async Task DeleteGameAsync(int id)
+        => await httpClient.DeleteAsync($"games/{id}");
+}
+```
+
+| Method | API request |
+| --- | --- |
+| `GetGamesAsync` | `GET /games` |
+| `GetGameAsync(id)` | `GET /games/{id}` |
+| `AddGameAsync(game)` | `POST /games` |
+| `UpdateGameAsync(game)` | `PUT /games/{id}` |
+| `DeleteGameAsync(id)` | `DELETE /games/{id}` |
+
+- The paths are **relative** (`"games"`, `$"games/{id}"`), combined with the base address: `http://localhost:5277/games`.
+- **`GetFromJsonAsync<T>`** sends a `GET` and **deserializes** the JSON response into `T`. **`PostAsJsonAsync`** and **`PutAsJsonAsync`** **serialize** the object to JSON and send it as the request body.
+- `?? []` returns an empty array if the response body is `null`.
+
+`GenresClient` only needs the list of genres, for the genre dropdown:
+
+```csharp
+public class GenresClient(HttpClient httpClient)
+{
+    public async Task<Genre[]> GetGenresAsync()
+        => await httpClient.GetFromJsonAsync<Genre[]>("genres") ?? [];
+}
+```
+
+### Models
+
+The frontend has its own **models** in `Models/`, matching the JSON the API sends and receives (the frontend doesn't reference the API project or its DTOs; they only share the JSON **contract**):
+
+| Frontend model | API DTO | Used for |
+| --- | --- | --- |
+| `GameSummary` | `GameSummaryDto` | The games table (genre as a **name**) |
+| `GameDetails` | `GameDetailsDto`, `CreateGameDto`, `UpdateGameDto` | The create/edit form (genre as an **id**) |
+| `Genre` | `GenreDto` | The genre dropdown |
+
+`GameDetails` also has **data annotations**, so the form is validated in the browser before anything is sent, with the same rules the API checks:
+
+```csharp
+public class GameDetails
+{
+    public int Id { get; set; }
+
+    [Required]
+    [StringLength(50)]
+    public required string Name { get; set; }
+
+    [Required(ErrorMessage = "The Genre field is required.")]
+    [JsonConverter(typeof(StringConverter))]
+    public string? GenreId { get; set; }
+
+    [Range(1, 100)]
+    public decimal Price { get; set; }
+
+    public DateOnly ReleaseDate { get; set; }
+}
+```
+
+### `GenreId` as a string (`StringConverter`)
+
+In `GameDetails`, `GenreId` is a **`string?`**, not an `int`:
+
+- It's bound to an **`<InputSelect>`** dropdown, and the first option, "Select a genre", has an **empty value** (`""`). A `string?` can hold "nothing selected", which `[Required]` then rejects with "The Genre field is required.".
+- The API sends `genreId` as a JSON **number** (`"genreId": 5`), and `System.Text.Json` can't read a number into a `string` by default. **`StringConverter`** (a custom **`JsonConverter<string?>`**) handles it: when the token is a number, it reads it and turns it into a string; when writing, it writes the value as a string.
+
+```csharp
+public override string? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+{
+    if (reader.TokenType == JsonTokenType.Number)
+    {
+        return reader.GetInt32().ToString();
+    }
+
+    return reader.GetString();
+}
+```
+
+- When the frontend sends a game, `genreId` goes as a **string** (`"genreId": "5"`). The API still reads it into its `int GenreId`: ASP.NET Core uses the **web defaults** of `System.Text.Json`, which allow reading numbers from strings.
+
+### Routing and layout
+
+- **`App.razor`** is the root HTML document: `<head>` with the stylesheets (including **Bootstrap** and **Bootstrap Icons** from a CDN), and `<body>` with the `<Routes />` component and the scripts.
+- **`Routes.razor`** has the **`Router`**, which finds the component whose **`@page`** directive matches the URL, and renders it inside the default layout, `MainLayout`.
+- **`MainLayout.razor`** shows the **`NavMenu`** (a dark Bootstrap navbar with "Game Store") and then the page content (`@Body`) inside a Bootstrap `container`.
+- **`_Imports.razor`** has the `@using` directives shared by every component (like `GameStore.Frontend.Clients` and `GameStore.Frontend.Models`).
+
+### Pages
+
+#### `Home.razor` ("/"): the game catalog
+
+```razor
+@page "/"
+@inject GamesClient Client
+@attribute [StreamRendering]
+```
+
+- **`@page "/"`** makes it the home page. **`@inject GamesClient Client`** gets the client from DI.
+- **`OnInitializedAsync`** loads the games with `Client.GetGamesAsync()`.
+- While `games` is `null`, it shows "Loading...". Then it renders a **table** with each game's id, name, genre, price (formatted as currency with `ToString("C2")`) and release date.
+- **`[StreamRendering]`**: the page is sent to the browser **right away** with "Loading...", and the table is **streamed** into the same response when the games arrive from the API.
+- Each row has an **edit** button (a link to `/editgame/{id}`) and a **delete** button that opens that game's `DeleteGame` modal. The "New Game" button links to `/editgame`.
+
+#### `EditGame.razor` ("/editgame" and "/editgame/{id}"): create and edit
+
+```razor
+@page "/editgame"
+@page "/editgame/{id:int}"
+@rendermode InteractiveServer
+```
+
+- **Two routes, one component:** without an id it's the **"New Game"** form; with an id (`{id:int}`, a **route constraint** that only matches integers) it's the **"Edit {name}"** form. The id arrives in the **`[Parameter] int? Id`** property.
+- **`OnInitializedAsync`** loads the **genres** for the dropdown. **`OnParametersSetAsync`** loads the game to edit with `GetGameAsync(id)`, or creates an empty `GameDetails` with today's date for a new one.
+- The form is an **`EditForm`** bound to the `game` model:
+  - **`<DataAnnotationsValidator />`** validates with the model's data annotations, **`<ValidationSummary />`** lists the errors, and **`<ValidationMessage For="..."/>`** shows each field's error.
+  - **`<InputText>`**, **`<InputSelect>`**, **`<InputNumber>`** and **`<InputDate>`** are bound with **`@bind-Value`** (two-way binding).
+  - The genre dropdown lists the genres from the API, using each genre's **id** as the value and its **name** as the text.
+- **`OnValidSubmit="HandleSubmitAsync"`** only runs when the form is valid. It calls `AddGameAsync` (`POST`) for a new game or `UpdateGameAsync` (`PUT`) for an existing one, then goes back to the catalog with **`NavigationManager.NavigateTo("/")`**.
+
+#### `DeleteGame.razor`: the delete confirmation
+
+- Not a page (no `@page`): a **component** used by `Home.razor`, once per game row, with the game passed as a **`[Parameter]`**.
+- It's a **Bootstrap modal** ("Delete {name}?"), with an id unique per game (`deleteModal-{id}`), which the row's delete button opens through `data-bs-target`.
+- It's **interactive** (`@rendermode InteractiveServer`), so clicking **Delete** runs `ConfirmAsync` on the server: it calls `DeleteGameAsync(id)` (`DELETE /games/{id}`) and refreshes the page with **`NavigationManager.Refresh()`**, so the table reloads without the deleted game.
+
+#### `Error.razor` ("/Error")
+
+The page shown for unhandled errors **outside Development**, configured in `Program.cs` with `app.UseExceptionHandler("/Error", ...)`.
+
+### HTTP pipeline (`Program.cs`)
+
+```csharp
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler("/Error", createScopeForErrors: true);
+    app.UseHsts();
+}
+
+app.UseStaticFiles();
+app.UseAntiforgery();
+```
+
+- Outside Development: the **error page** and **HSTS** (tells browsers to only use HTTPS for the site).
+- **`UseStaticFiles`** serves the files in `wwwroot` (like `app.css`).
+- **`UseAntiforgery`** protects forms against **cross-site request forgery** (CSRF); Blazor forms include an antiforgery token automatically.
 
 ## Tech stack
 
 - .NET 8
-- Blazor (server-side rendering)
+- Blazor (server-side rendering, interactive server components)
+- Bootstrap 5.3 and Bootstrap Icons (from a CDN)
