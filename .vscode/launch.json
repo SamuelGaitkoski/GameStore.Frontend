@@ -5,14 +5,14 @@
             "name": "C#: GameStore.Frontend [http]",
             "type": "dotnet",
             "request": "launch",
-            "projectPath": "${workspaceFolder}/GameStore.Frontend/GameStore.Frontend.csproj",
+            "projectPath": "${workspaceFolder}/GameStore.Frontend.csproj",
             "launchConfigurationId": "TargetFramework=;http"
         },
         {
             "name": "C#: GameStore.Frontend [https]",
             "type": "dotnet",
             "request": "launch",
-            "projectPath": "${workspaceFolder}/GameStore.Frontend/GameStore.Frontend.csproj",
+            "projectPath": "${workspaceFolder}/GameStore.Frontend.csproj",
             "launchConfigurationId": "TargetFramework=;https"
         }
     ]
