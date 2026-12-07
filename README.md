@@ -17,42 +17,41 @@ The frontend isn't coded from scratch as part of the ASP.NET Core course: it's t
 ## Project structure
 
 ```
-GameStore.Frontend/                  (repository root)
+GameStore.Frontend/                  (repository root, the Blazor project)
 ├── GameStore.sln                    Solution file
+├── GameStore.Frontend.csproj        Project file (net8.0, Sdk.Web)
 ├── .vscode/
 │   ├── settings.json                Default solution for the C# Dev Kit
 │   └── launch.json                  F5 debug configurations (http / https)
-└── GameStore.Frontend/              The Blazor project
-    ├── GameStore.Frontend.csproj    Project file (net8.0, Sdk.Web)
-    ├── Program.cs                   Host setup, services, HTTP pipeline
-    ├── appsettings.json             Configuration, including the API URL
-    ├── appsettings.Development.json
-    ├── Properties/
-    │   └── launchSettings.json      Launch profiles (http: localhost:5002)
-    ├── Clients/
-    │   ├── GamesClient.cs           Calls the /games endpoints
-    │   └── GenresClient.cs          Calls the /genres endpoint
-    ├── Models/
-    │   ├── GameSummary.cs           A game in the list (genre as a name)
-    │   ├── GameDetails.cs           One game to create/edit (genre id)
-    │   └── Genre.cs                 A genre (id + name)
-    ├── Converters/
-    │   └── StringConverter.cs       Reads a JSON number into a string
-    ├── Components/
-    │   ├── App.razor                Root HTML document
-    │   ├── Routes.razor             Router
-    │   ├── _Imports.razor           Shared @using directives
-    │   ├── Layout/
-    │   │   ├── MainLayout.razor     Page layout (nav bar + content)
-    │   │   ├── MainLayout.razor.css
-    │   │   └── NavMenu.razor        Top navigation bar
-    │   └── Pages/
-    │       ├── Home.razor           "/" : game catalog table
-    │       ├── EditGame.razor       "/editgame" and "/editgame/{id}": create/edit form
-    │       ├── DeleteGame.razor     Delete confirmation modal
-    │       └── Error.razor          "/Error" page
-    └── wwwroot/
-        └── app.css                  Global styles
+├── Program.cs                       Host setup, services, HTTP pipeline
+├── appsettings.json                 Configuration, including the API URL
+├── appsettings.Development.json
+├── Properties/
+│   └── launchSettings.json          Launch profiles (http: localhost:5002)
+├── Clients/
+│   ├── GamesClient.cs               Calls the /games endpoints
+│   └── GenresClient.cs              Calls the /genres endpoint
+├── Models/
+│   ├── GameSummary.cs               A game in the list (genre as a name)
+│   ├── GameDetails.cs               One game to create/edit (genre id)
+│   └── Genre.cs                     A genre (id + name)
+├── Converters/
+│   └── StringConverter.cs           Reads a JSON number into a string
+├── Components/
+│   ├── App.razor                    Root HTML document
+│   ├── Routes.razor                 Router
+│   ├── _Imports.razor               Shared @using directives
+│   ├── Layout/
+│   │   ├── MainLayout.razor         Page layout (nav bar + content)
+│   │   ├── MainLayout.razor.css
+│   │   └── NavMenu.razor            Top navigation bar
+│   └── Pages/
+│       ├── Home.razor               "/" : game catalog table
+│       ├── EditGame.razor           "/editgame" and "/editgame/{id}": create/edit form
+│       ├── DeleteGame.razor         Delete confirmation modal
+│       └── Error.razor              "/Error" page
+└── wwwroot/
+    └── app.css                      Global styles
 ```
 
 ## Connecting to the backend
@@ -87,9 +86,10 @@ var gameStoreApiUrl = builder.Configuration["GameStoreApiUrl"] ??
 2. Start the **frontend**: press **F5** in VS Code (with the `C#: GameStore.Frontend [http]` configuration), or run:
 
    ```bash
-   cd GameStore.Frontend
    dotnet run --launch-profile http
    ```
+
+   The project is at the repository root, so the commands run from there. `dotnet run` and `dotnet watch` find the `.csproj` on their own, but `dotnet build` needs the file name, since the root holds both a solution and a project file: `dotnet build GameStore.Frontend.csproj`.
 
 3. Open **`http://localhost:5002`** in the browser. (`launchBrowser` is `false`, so it doesn't open by itself.)
 
